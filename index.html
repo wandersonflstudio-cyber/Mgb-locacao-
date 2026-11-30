@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGB Locação - Sistema de Gestão Financeira e Frota</title>
+    <!-- Tailwind CSS (Versão compilada via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#121212',
+                        darkCard: '#1a1a1a',
+                        darkBorder: '#2a2a2a',
+                        copper: '#C49A6C',
+                        copperHover: '#d4aa7c'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-slate-100 font-sans antialiased selection:bg-copper selection:text-darkBg">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-darkCard border-r border-darkBorder flex flex-col justify-between hidden md:flex z-20 shadow-xl">
+            <div>
+                <div class="p-6 flex items-center space-x-3 border-b border-darkBorder">
+                    <div class="bg-copper text-darkBg font-black p-2 rounded-xl text-lg tracking-wider">MGB</div>
+                    <div>
+                        <span class="text-lg font-bold tracking-tight text-slate-100">MGB <span class="text-copper">LOCAÇÃO</span></span>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Gestão de Frota</p>
+                    </div>
+                </div>
+                <nav class="mt-6 px-4 space-y-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium bg-copper/10 text-copper border border-copper/20 transition">
+                        <span>📊 Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('vehicles')" id="nav-vehicles" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkBorder/50 hover:text-slate-200 transition">
+                        <span>🏍️ Frota & Veículos</span>
+                    </button>
+                    <button onclick="switchTab('contracts')" id="nav-contracts" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkBorder/50 hover:text-slate-200 transition">
+                        <span>📄 Contratos & Aluguéis</span>
+                    </button>
+                    <button onclick="switchTab('financial')" id="nav-financial" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkBorder/50 hover:text-slate-200 transition">
+                        <span>💰 Controle Financeiro</span>
+                    </button>
+                    <button onclick="switchTab('maintenance')" id="nav-maintenance" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkBorder/50 hover:text-slate-200 transition">
+                        <span>🔧 Manutenção & Docs</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-darkBorder text-xs text-slate-500 text-center">
+                MGB Locação &copy; 2026
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-darkCard border-b border-darkBorder h-20 flex items-center justify-between px-8 shadow-md">
+                <div class="flex items-center space-x-4">
+                    <h1 id="page-title" class="text-xl font-bold text-slate-100 tracking-tight">Dashboard Geral</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-copper/10 text-copper border border-copper/30">
+                        ● Sistema Operacional
+                    </span>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-8 max-w-7xl mx-auto w-full space-y-8">
+
+                <!-- TAB: DASHBOARD -->
+                <div id="tab-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-slate-500"></div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total na Frota</p>
+                            <h3 id="stat-total-vehicles" class="text-3xl font-extrabold mt-2 text-slate-100">0</h3>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Motos Alugadas (Ativas)</p>
+                            <h3 id="stat-rented-vehicles" class="text-3xl font-extrabold mt-2 text-emerald-400">0</h3>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Motos Paradas (Garagem)</p>
+                            <h3 id="stat-idle-vehicles" class="text-3xl font-extrabold mt-2 text-amber-400">0</h3>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-copper"></div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Faturamento Mensal (Previsto)</p>
+                            <h3 id="stat-monthly-revenue" class="text-3xl font-extrabold mt-2 text-copper">R$ 0,00</h3>
+                        </div>
+                    </div>
+
+                    <!-- Resumo Financeiro Rápido -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Entradas (Receitas)</span>
+                            <h4 id="dash-total-in" class="text-2xl font-bold text-emerald-400 mt-3">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Saídas (Despesas / Manutenção)</span>
+                            <h4 id="dash-total-out" class="text-2xl font-bold text-rose-400 mt-3">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lucro Líquido Real</span>
+                            <h4 id="dash-net-profit" class="text-2xl font-bold text-slate-100 mt-3">R$ 0,00</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: VEHICLES -->
+                <div id="tab-vehicles" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                        <div>
+                            <h2 class="text-lg font-bold">Gerenciamento de Frota</h2>
+                            <p class="text-xs text-slate-400 mt-1">Acompanhe quais motos estão alugadas gerando renda ou paradas na garagem.</p>
+                        </div>
+                        <button onclick="openModal('vehicle-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-md">
+                            + Nova Moto
+                        </button>
+                    </div>
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-darkBorder text-xs font-semibold text-slate-400 uppercase bg-darkCard/50">
+                                    <th class="p-5">Placa</th>
+                                    <th class="p-5">Modelo</th>
+                                    <th class="p-5">Ano</th>
+                                    <th class="p-5">Status Atual</th>
+                                    <th class="p-5 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicle-table-body" class="divide-y divide-darkBorder text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: CONTRACTS -->
+                <div id="tab-contracts" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                        <div>
+                            <h2 class="text-lg font-bold">Contratos & Valores de Aluguel</h2>
+                            <p class="text-xs text-slate-400 mt-1">Vincule locatários às motos disponíveis e defina os valores de aluguel.</p>
+                        </div>
+                        <button onclick="openModal('contract-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-md">
+                            + Novo Contrato
+                        </button>
+                    </div>
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-darkBorder text-xs font-semibold text-slate-400 uppercase bg-darkCard/50">
+                                    <th class="p-5">Locatário</th>
+                                    <th class="p-5">Moto (Placa)</th>
+                                    <th class="p-5">Valor do Aluguel</th>
+                                    <th class="p-5">Status</th>
+                                    <th class="p-5 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contract-table-body" class="divide-y divide-darkBorder text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: FINANCIAL -->
+                <div id="tab-financial" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                        <div>
+                            <h2 class="text-lg font-bold">Controle Financeiro (Entradas e Saídas)</h2>
+                            <p class="text-xs text-slate-400 mt-1">Registre despesas de manutenção, peças e acompanhe o fluxo de caixa detalhado.</p>
+                        </div>
+                        <button onclick="openModal('transaction-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-md">
+                            + Nova Transação
+                        </button>
+                    </div>
+
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-darkBorder text-xs font-semibold text-slate-400 uppercase bg-darkCard/50">
+                                    <th class="p-5">Descrição</th>
+                                    <th class="p-5">Tipo</th>
+                                    <th class="p-5">Moto Vinculada</th>
+                                    <th class="p-5">Valor</th>
+                                    <th class="p-5 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-table-body" class="divide-y divide-darkBorder text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: MAINTENANCE & DOCS -->
+                <div id="tab-maintenance" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-6 rounded-2xl shadow-lg">
+                        <div>
+                            <h2 class="text-lg font-bold">Manutenção & Documentação</h2>
+                            <p class="text-xs text-slate-400 mt-1">Controle gastos com IPVA, seguro, licenciamento, revisões e peças.</p>
+                        </div>
+                        <button onclick="openModal('maintenance-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-md">
+                            + Novo Gasto
+                        </button>
+                    </div>
+
+                    <!-- Cards de resumo por categoria -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <div class="bg-darkCard border border-darkBorder p-4 rounded-xl shadow-lg">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">IPVA</p>
+                            <h4 id="maint-ipva" class="text-lg font-bold text-rose-400 mt-1">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-4 rounded-xl shadow-lg">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Seguro</p>
+                            <h4 id="maint-seguro" class="text-lg font-bold text-rose-400 mt-1">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-4 rounded-xl shadow-lg">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Licenciamento</p>
+                            <h4 id="maint-licenciamento" class="text-lg font-bold text-rose-400 mt-1">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-4 rounded-xl shadow-lg">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Manutenção</p>
+                            <h4 id="maint-manutencao" class="text-lg font-bold text-rose-400 mt-1">R$ 0,00</h4>
+                        </div>
+                        <div class="bg-darkCard border border-darkBorder p-4 rounded-xl shadow-lg">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Outros</p>
+                            <h4 id="maint-outros" class="text-lg font-bold text-rose-400 mt-1">R$ 0,00</h4>
+                        </div>
+                    </div>
+
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-darkBorder text-xs font-semibold text-slate-400 uppercase bg-darkCard/50">
+                                    <th class="p-5">Categoria</th>
+                                    <th class="p-5">Descrição</th>
+                                    <th class="p-5">Moto (Placa)</th>
+                                    <th class="p-5">Data</th>
+                                    <th class="p-5">Valor</th>
+                                    <th class="p-5 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenance-table-body" class="divide-y divide-darkBorder text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: Nova Moto -->
+    <div id="vehicle-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-8 space-y-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100">Cadastrar Nova Moto</h3>
+            <form id="vehicle-form" onsubmit="saveVehicle(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Placa da Moto</label>
+                    <input type="text" id="v-plate" required placeholder="Ex: ABC-1D23" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Modelo</label>
+                    <input type="text" id="v-model" required placeholder="Ex: Honda CG 160 Titan" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Ano</label>
+                    <input type="number" id="v-year" required placeholder="2025" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
+                    <button type="button" onclick="closeModal('vehicle-modal')" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
+                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Moto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Novo Contrato -->
+    <div id="contract-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-8 space-y-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100">Novo Contrato de Locação</h3>
+            <form id="contract-form" onsubmit="saveContract(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Nome do Locatário</label>
+                    <input type="text" id="c-client" required placeholder="Nome completo" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Selecionar Moto Disponível (Parada)</label>
+                    <select id="c-vehicle" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <!-- Preenchido via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Valor do Aluguel (R$)</label>
+                    <input type="number" step="0.01" id="c-value" required placeholder="300.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
+                    <button type="button" onclick="closeModal('contract-modal')" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
+                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Criar Contrato</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Nova Transação -->
+    <div id="transaction-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-8 space-y-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100">Registrar Transação Financeira</h3>
+            <form id="transaction-form" onsubmit="saveTransaction(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Descrição do Gasto ou Entrada</label>
+                    <input type="text" id="t-desc" required placeholder="Ex: Troca de óleo / Pastilha de freio" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Tipo de Movimentação</label>
+                    <select id="t-type" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <option value="Saida">Saída (Gasto / Manutenção)</option>
+                        <option value="Entrada">Entrada (Receita Extra / Caixa)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Vincular à Moto (Opcional)</label>
+                    <select id="t-vehicle" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <option value="Nenhuma">Nenhuma / Geral</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Valor (R$)</label>
+                    <input type="number" step="0.01" id="t-value" required placeholder="120.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
+                    <button type="button" onclick="closeModal('transaction-modal')" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
+                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Transação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Novo Gasto de Manutenção/Documentação -->
+    <div id="maintenance-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-8 space-y-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100">Novo Gasto (Manutenção / Documentação)</h3>
+            <form id="maintenance-form" onsubmit="saveMaintenance(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Categoria</label>
+                    <select id="m-category" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <option value="IPVA">IPVA</option>
+                        <option value="Seguro">Seguro</option>
+                        <option value="Licenciamento">Licenciamento</option>
+                        <option value="Manutenção">Manutenção (revisão, peças, óleo)</option>
+                        <option value="Outros">Outros (multas, taxas, etc.)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Descrição</label>
+                    <input type="text" id="m-desc" required placeholder="Ex: IPVA 2026 - parcela única" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Vincular à Moto</label>
+                    <select id="m-vehicle" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <option value="Nenhuma">Nenhuma / Geral</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Data do Gasto</label>
+                    <input type="date" id="m-date" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Valor (R$)</label>
+                    <input type="number" step="0.01" id="m-value" required placeholder="1500.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
+                    <button type="button" onclick="closeModal('maintenance-modal')" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
+                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Gasto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script de lógica -->
+    <script>
+        let state = JSON.parse(localStorage.getItem('mgb_locacao_v4_state')) || {
+            vehicles: [
+                { id: 1, plate: 'ABC-1D23', model: 'Honda CG 160', year: 2024, status: 'Alugada' },
+                { id: 2, plate: 'XYZ-9A88', model: 'Yamaha Fazer 250', year: 2023, status: 'Parada' }
+            ],
+            contracts: [
+                { id: 1, client: 'Carlos Silva', plate: 'ABC-1D23', value: 350.00, status: 'Ativo' }
+            ],
+            transactions: [
+                { id: 1, desc: 'Manutenção preventiva (Óleo e Filtro)', type: 'Saida', plate: 'XYZ-9A88', value: 90.00 }
+            ],
+            maintenance: [
+                { id: 1, category: 'IPVA', desc: 'IPVA 2025 - parcela única', plate: 'ABC-1D23', date: '2025-01-15', value: 850.00 },
+                { id: 2, category: 'Seguro', desc: 'Seguro anual - Honda CG 160', plate: 'ABC-1D23', date: '2025-02-10', value: 1200.00 },
+                { id: 3, category: 'Manutenção', desc: 'Troca de óleo e filtro', plate: 'XYZ-9A88', date: '2025-03-05', value: 180.00 }
+            ]
+        };
+
+        function saveState() {
+            localStorage.setItem('mgb_locacao_v4_state', JSON.stringify(state));
+            render();
+        }
+
+        function switchTab(tabId) {
+            ['dashboard', 'vehicles', 'contracts', 'financial', 'maintenance'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                if(btn) {
+                    btn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkBorder/50 hover:text-slate-200 transition";
+                }
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if(activeBtn) {
+                activeBtn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium bg-copper/10 text-copper border border-copper/20 transition";
+            }
+
+            const titles = {
+                dashboard: 'Dashboard Geral',
+                vehicles: 'Gerenciamento de Frota',
+                contracts: 'Contratos & Aluguéis',
+                financial: 'Controle Financeiro',
+                maintenance: 'Manutenção & Documentação'
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+            render();
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.getElementById(modalId).classList.add('flex');
+            if(modalId === 'contract-modal') {
+                populateVehicleSelect('c-vehicle', 'Parada');
+            }
+            if(modalId === 'transaction-modal') {
+                populateVehicleSelect('t-vehicle', 'Todas', true);
+            }
+            if(modalId === 'maintenance-modal') {
+                populateVehicleSelect('m-vehicle', 'Todas', true);
+                // Define data padrão para hoje
+                document.getElementById('m-date').valueAsDate = new Date();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('flex');
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function populateVehicleSelect(elementId, filterStatus, includeAll = false) {
+            const select = document.getElementById(elementId);
+            select.innerHTML = '';
+            if(includeAll) {
+                select.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
+            }
+            let list = state.vehicles;
+            if(filterStatus !== 'Todas') {
+                list = state.vehicles.filter(v => v.status === filterStatus);
+            }
+            if(list.length === 0 && !includeAll) {
+                select.innerHTML = '<option value="">Nenhuma moto disponível</option>';
+                return;
+            }
+            list.forEach(v => {
+                select.innerHTML += `<option value="${v.plate}">${v.model} (${v.plate})</option>`;
+            });
+        }
+
+        function saveVehicle(e) {
+            e.preventDefault();
+            const plate = document.getElementById('v-plate').value;
+            const model = document.getElementById('v-model').value;
+            const year = document.getElementById('v-year').value;
+
+            state.vehicles.push({ id: Date.now(), plate, model, year, status: 'Parada' });
+            saveState();
+            closeModal('vehicle-modal');
+            document.getElementById('vehicle-form').reset();
+        }
+
+        function saveContract(e) {
+            e.preventDefault();
+            const client = document.getElementById('c-client').value;
+            const plate = document.getElementById('c-vehicle').value;
+            const value = parseFloat(document.getElementById('c-value').value);
+
+            if(!plate) return alert('Selecione uma moto válida!');
+
+            const v = state.vehicles.find(item => item.plate === plate);
+            if(v) v.status = 'Alugada';
+
+            state.contracts.push({ id: Date.now(), client, plate, value, status: 'Ativo' });
+            saveState();
+            closeModal('contract-modal');
+            document.getElementById('contract-form').reset();
+        }
+
+        function saveTransaction(e) {
+            e.preventDefault();
+            const desc = document.getElementById('t-desc').value;
+            const type = document.getElementById('t-type').value;
+            const plate = document.getElementById('t-vehicle').value;
+            const value = parseFloat(document.getElementById('t-value').value);
+
+            state.transactions.push({ id: Date.now(), desc, type, plate, value });
+            saveState();
+            closeModal('transaction-modal');
+            document.getElementById('transaction-form').reset();
+        }
+
+        function saveMaintenance(e) {
+            e.preventDefault();
+            const category = document.getElementById('m-category').value;
+            const desc = document.getElementById('m-desc').value;
+            const plate = document.getElementById('m-vehicle').value;
+            const date = document.getElementById('m-date').value;
+            const value = parseFloat(document.getElementById('m-value').value);
+
+            state.maintenance.push({ id: Date.now(), category, desc, plate, date, value });
+            saveState();
+            closeModal('maintenance-modal');
+            document.getElementById('maintenance-form').reset();
+        }
+
+        function deleteVehicle(id) {
+            const v = state.vehicles.find(item => item.id === id);
+            if(v && v.status === 'Alugada') {
+                alert('Não é possível excluir uma moto que está alugada. Encerre o contrato primeiro.');
+                return;
+            }
+            state.vehicles = state.vehicles.filter(item => item.id !== id);
+            saveState();
+        }
+
+        function deleteContract(id) {
+            const c = state.contracts.find(item => item.id === id);
+            if(c) {
+                const v = state.vehicles.find(item => item.plate === c.plate);
+                if(v) v.status = 'Parada';
+            }
+            state.contracts = state.contracts.filter(item => item.id !== id);
+            saveState();
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(item => item.id !== id);
+            saveState();
+        }
+
+        function deleteMaintenance(id) {
+            state.maintenance = state.maintenance.filter(item => item.id !== id);
+            saveState();
+        }
+
+        function render() {
+            const totalV = state.vehicles.length;
+            const rentedV = state.vehicles.filter(v => v.status === 'Alugada').length;
+            const idleV = state.vehicles.filter(v => v.status === 'Parada').length;
+            
+            const monthlyRevenue = state.contracts.reduce((acc, c) => acc + c.value, 0);
+
+            const extraIn = state.transactions.filter(t => t.type === 'Entrada').reduce((acc, t) => acc + t.value, 0);
+            const maintenanceTotal = state.maintenance.reduce((acc, m) => acc + m.value, 0);
+            const totalIn = monthlyRevenue + extraIn;
+            const totalOut = state.transactions.filter(t => t.type === 'Saida').reduce((acc, t) => acc + t.value, 0) + maintenanceTotal;
+            const netProfit = totalIn - totalOut;
+
+            document.getElementById('stat-total-vehicles').innerText = totalV;
+            document.getElementById('stat-rented-vehicles').innerText = rentedV;
+            document.getElementById('stat-idle-vehicles').innerText = idleV;
+            document.getElementById('stat-monthly-revenue').innerText = `R$ ${monthlyRevenue.toFixed(2)}`;
+
+            document.getElementById('dash-total-in').innerText = `R$ ${totalIn.toFixed(2)}`;
+            document.getElementById('dash-total-out').innerText = `R$ ${totalOut.toFixed(2)}`;
+            document.getElementById('dash-net-profit').innerText = `R$ ${netProfit.toFixed(2)}`;
+            document.getElementById('dash-net-profit').className = `text-2xl font-bold mt-3 ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            // Resumo por categoria de manutenção
+            const categories = ['IPVA', 'Seguro', 'Licenciamento', 'Manutenção', 'Outros'];
+            const categoryIds = {
+                'IPVA': 'maint-ipva',
+                'Seguro': 'maint-seguro',
+                'Licenciamento': 'maint-licenciamento',
+                'Manutenção': 'maint-manutencao',
+                'Outros': 'maint-outros'
+            };
+            categories.forEach(cat => {
+                const total = state.maintenance.filter(m => m.category === cat).reduce((acc, m) => acc + m.value, 0);
+                document.getElementById(categoryIds[cat]).innerText = `R$ ${total.toFixed(2)}`;
+            });
+
+            const vTable = document.getElementById('vehicle-table-body');
+            vTable.innerHTML = state.vehicles.map(v => `
+                <tr class="hover:bg-darkBorder/30 transition">
+                    <td class="p-5 font-mono font-semibold text-copper">${v.plate}</td>
+                    <td class="p-5 font-medium text-slate-200">${v.model}</td>
+                    <td class="p-5 text-slate-400">${v.year}</td>
+                    <td class="p-5">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${v.status === 'Alugada' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}">
+                            ${v.status}
+                        </span>
+                    </td>
+                    <td class="p-5 text-right">
+                        <button onclick="deleteVehicle(${v.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500/10 transition">Excluir</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const cTable = document.getElementById('contract-table-body');
+            cTable.innerHTML = state.contracts.map(c => `
+                <tr class="hover:bg-darkBorder/30 transition">
+                    <td class="p-5 font-medium text-slate-200">${c.client}</td>
+                    <td class="p-5 font-mono text-slate-300">${c.plate}</td>
+                    <td class="p-5 text-copper font-bold">R$ ${c.value.toFixed(2)}</td>
+                    <td class="p-5"><span class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">${c.status}</span></td>
+                    <td class="p-5 text-right">
+                        <button onclick="deleteContract(${c.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500/10 transition">Encerrar</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const tTable = document.getElementById('transaction-table-body');
+            tTable.innerHTML = state.transactions.map(t => `
+                <tr class="hover:bg-darkBorder/30 transition">
+                    <td class="p-5 font-medium text-slate-200">${t.desc}</td>
+                    <td class="p-5">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${t.type === 'Entrada' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
+                            ${t.type}
+                        </span>
+                    </td>
+                    <td class="p-5 font-mono text-xs text-slate-400">${t.plate}</td>
+                    <td class="p-5 font-bold ${t.type === 'Entrada' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${t.type === 'Entrada' ? '+' : '-'} R$ ${t.value.toFixed(2)}
+                    </td>
+                    <td class="p-5 text-right">
+                        <button onclick="deleteTransaction(${t.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500/10 transition">Excluir</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Tabela de manutenção
+            const mTable = document.getElementById('maintenance-table-body');
+            const categoryColors = {
+                'IPVA': 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
+                'Seguro': 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+                'Licenciamento': 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+                'Manutenção': 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                'Outros': 'bg-slate-500/10 text-slate-400 border border-slate-500/20'
+            };
+            mTable.innerHTML = state.maintenance.map(m => `
+                <tr class="hover:bg-darkBorder/30 transition">
+                    <td class="p-5">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${categoryColors[m.category] || 'bg-slate-500/10 text-slate-400'}">
+                            ${m.category}
+                        </span>
+                    </td>
+                    <td class="p-5 font-medium text-slate-200">${m.desc}</td>
+                    <td class="p-5 font-mono text-xs text-slate-400">${m.plate}</td>
+                    <td class="p-5 text-slate-400">${m.date ? m.date.split('-').reverse().join('/') : '-'}</td>
+                    <td class="p-5 font-bold text-rose-400">- R$ ${m.value.toFixed(2)}</td>
+                    <td class="p-5 text-right">
+                        <button onclick="deleteMaintenance(${m.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500/10 transition">Excluir</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        render();
+    </script>
+</body>
+</html>
