@@ -23,13 +23,11 @@
         }
     </script>
     <style>
-        /* Scrollbar personalizada */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #121212; }
         ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #C49A6C; }
 
-        /* Impressão de Contrato / Recibo */
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
@@ -42,13 +40,48 @@
                 z-index: 9999;
             }
         }
+        .pin-dot { transition: all 0.15s ease; }
+        .pin-dot.active { background-color: #C49A6C; transform: scale(1.15); }
     </style>
 </head>
 <body class="bg-darkBg text-slate-100 font-sans antialiased selection:bg-copper selection:text-darkBg">
 
-    <div class="flex min-h-screen flex-col md:flex-row">
+    <!-- TELA DE BLOQUEIO PIN -->
+    <div id="lock-screen" class="fixed inset-0 bg-darkBg z-[100] flex flex-col items-center justify-center p-6">
+        <div class="mb-8 text-center">
+            <div class="bg-copper text-darkBg font-black px-4 py-3 rounded-2xl text-2xl tracking-wider shadow-xl inline-block mb-4">MGB</div>
+            <h1 class="text-2xl font-bold text-slate-100" id="lock-title">Carregando...</h1>
+            <p id="lock-subtitle" class="text-sm text-slate-400 mt-1">Aguarde</p>
+        </div>
+        <div class="flex space-x-4 mb-8">
+            <div class="pin-dot w-4 h-4 rounded-full bg-slate-700" data-idx="0"></div>
+            <div class="pin-dot w-4 h-4 rounded-full bg-slate-700" data-idx="1"></div>
+            <div class="pin-dot w-4 h-4 rounded-full bg-slate-700" data-idx="2"></div>
+            <div class="pin-dot w-4 h-4 rounded-full bg-slate-700" data-idx="3"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 w-full max-w-xs">
+            <button type="button" onclick="pinKey('1')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">1</button>
+            <button type="button" onclick="pinKey('2')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">2</button>
+            <button type="button" onclick="pinKey('3')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">3</button>
+            <button type="button" onclick="pinKey('4')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">4</button>
+            <button type="button" onclick="pinKey('5')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">5</button>
+            <button type="button" onclick="pinKey('6')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">6</button>
+            <button type="button" onclick="pinKey('7')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">7</button>
+            <button type="button" onclick="pinKey('8')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">8</button>
+            <button type="button" onclick="pinKey('9')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">9</button>
+            <button type="button" onclick="pinKey('C')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover text-rose-400 font-bold text-lg py-4 rounded-xl transition">C</button>
+            <button type="button" onclick="pinKey('0')" class="pin-btn bg-darkCard border border-darkBorder hover:bg-darkHover active:bg-copper active:text-darkBg text-slate-100 font-bold text-lg py-4 rounded-xl transition">0</button>
+            <button type="button" onclick="pinKey('OK')" class="pin-btn bg-copper hover:bg-copperHover text-darkBg font-bold text-lg py-4 rounded-xl transition">OK</button>
+        </div>
+        <button onclick="forceCreatePin()" id="btn-create-pin" class="mt-6 text-sm bg-copper/15 hover:bg-copper/25 text-copper border border-copper/40 px-5 py-2.5 rounded-xl font-semibold hidden">
+            🔑 Criar / Redefinir PIN
+        </button>
+        <button id="btn-forgot-pin" class="mt-3 text-xs text-slate-500 hover:text-copper underline hidden">Esqueci meu PIN</button>
+        <button onclick="resetAllData()" id="btn-reset-all" class="mt-2 text-[10px] text-rose-400/60 hover:text-rose-400 underline hidden">Apagar todos os dados e recomeçar</button>
+    </div>
+
+    <div id="app-root" class="hidden flex min-h-screen flex-col md:flex-row">
         
-        <!-- SIDEBAR DESKTOP -->
         <aside class="hidden md:flex md:w-64 lg:w-72 bg-darkCard border-r border-darkBorder flex-col justify-between fixed inset-y-0 left-0 z-30 shadow-2xl">
             <div>
                 <div class="p-6 flex items-center space-x-3 border-b border-darkBorder">
@@ -78,14 +111,13 @@
                 </nav>
             </div>
 
-            <!-- Backup & Banco de Dados -->
             <div class="p-4 border-t border-darkBorder space-y-2">
                 <div class="flex items-center justify-between text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-lg">
                     <span>💾 IndexedDB Ativo</span>
                     <span id="db-record-count">0 reg.</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportBackup()" class="bg-darkBg hover:bg-darkHover border border-darkBorder text-slate-300 text-xs py-2 px-2 rounded-lg transition">
+                    <button onclick="exportBackup()" class="bg-darkBg hover:bg-darkHover border border-darkBorder text-slate-300 text-xs py-2 px-2 rounded-lg transition" title="Baixar .json (restauração) + .csv (planilha)">
                         ⬇️ Backup
                     </button>
                     <label class="bg-darkBg hover:bg-darkHover border border-darkBorder text-slate-300 text-xs py-2 px-2 rounded-lg transition text-center cursor-pointer">
@@ -93,14 +125,23 @@
                         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
                     </label>
                 </div>
+                <button onclick="forceCreatePinFromApp()" class="w-full bg-darkBg hover:bg-darkHover border border-darkBorder text-slate-400 hover:text-copper text-xs py-2 rounded-lg transition">
+                    🔑 Redefinir PIN
+                </button>
+                <button onclick="lockApp()" class="w-full bg-darkBg hover:bg-darkHover border border-darkBorder text-slate-400 hover:text-copper text-xs py-2 rounded-lg transition">
+                    🔒 Bloquear Sistema
+                </button>
                 <p class="text-[10px] text-slate-500 text-center pt-1">MGB Locação Pro &copy; 2026</p>
             </div>
         </aside>
 
-        <!-- CONTEÚDO PRINCIPAL -->
         <div class="flex-1 flex flex-col md:pl-64 lg:pl-72 pb-24 md:pb-8">
             
-            <!-- HEADER RESPONSIVO -->
+            <div id="backup-alert" class="hidden bg-amber-500/15 border-b border-amber-500/40 text-amber-300 px-4 py-2.5 text-xs md:text-sm flex items-center justify-between gap-3">
+                <span class="flex items-center gap-2"><span class="text-base">⚠️</span><span id="backup-alert-text">Faz mais de 7 dias desde o último backup. Seus dados estão apenas neste aparelho.</span></span>
+                <button onclick="exportBackup()" class="bg-amber-500 text-darkBg font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">Fazer Backup Agora</button>
+            </div>
+
             <header class="bg-darkCard/95 backdrop-blur-md border-b border-darkBorder h-16 md:h-20 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20">
                 <div class="flex items-center space-x-3">
                     <div class="md:hidden bg-copper text-darkBg font-black px-2.5 py-1 rounded-lg text-sm">MGB</div>
@@ -111,8 +152,11 @@
                 </div>
 
                 <div class="flex items-center space-x-2 md:space-x-3">
-                    <button onclick="exportBackup()" title="Fazer Backup do Banco de Dados" class="md:hidden bg-darkBg border border-darkBorder text-slate-300 px-2.5 py-1.5 rounded-lg text-xs">
-                        💾 Backup
+                    <button onclick="exportBackup()" title="Backup (.json + .csv)" class="md:hidden bg-darkBg border border-darkBorder text-slate-300 px-2.5 py-1.5 rounded-lg text-xs">
+                        💾
+                    </button>
+                    <button onclick="lockApp()" title="Bloquear" class="md:hidden bg-darkBg border border-darkBorder text-slate-300 px-2.5 py-1.5 rounded-lg text-xs">
+                        🔒
                     </button>
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
@@ -121,12 +165,9 @@
                 </div>
             </header>
 
-            <!-- ÁREA DAS ABAS -->
             <main class="p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
 
-                <!-- ==================== TAB: DASHBOARD ==================== -->
                 <div id="tab-dashboard" class="space-y-6">
-                    <!-- KPIs Frota -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
                         <div class="bg-darkCard border border-darkBorder p-4 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-1 h-full bg-slate-500"></div>
@@ -157,7 +198,6 @@
                         </div>
                     </div>
 
-                    <!-- Resumo Financeiro Realizado -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
                         <div class="bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                             <div class="flex justify-between items-center">
@@ -185,7 +225,6 @@
                         </div>
                     </div>
 
-                    <!-- Alertas Operacionais & Próximos Vencimentos -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="bg-darkCard border border-darkBorder rounded-2xl p-5 md:p-6 shadow-lg">
                             <h3 class="text-sm font-bold text-slate-100 uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -205,14 +244,22 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="bg-darkCard border border-darkBorder rounded-2xl p-5 md:p-6 shadow-lg">
+                        <h3 class="text-sm font-bold text-slate-100 uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <span>📋</span> Documentos Próximos do Vencimento (30 dias)
+                        </h3>
+                        <div id="dash-doc-alerts" class="space-y-3 text-sm">
+                            <p class="text-slate-500 text-xs">Nenhum documento próximo do vencimento.</p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- ==================== TAB: VEHICLES ==================== -->
                 <div id="tab-vehicles" class="space-y-5 hidden">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
                             <h2 class="text-lg font-bold">Frota & Controle de KM</h2>
-                            <p class="text-xs text-slate-400 mt-1">Cadastre motos, atualize quilometragem e controle revisões.</p>
+                            <p class="text-xs text-slate-400 mt-1">Cadastre motos, atualize quilometragem, controle revisões e veja o ROI por placa.</p>
                         </div>
                         <div class="flex w-full sm:w-auto gap-2">
                             <input type="text" id="search-vehicle" oninput="render()" placeholder="Buscar placa ou modelo..." class="flex-1 sm:w-56 bg-darkBg border border-darkBorder rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
@@ -224,13 +271,14 @@
 
                     <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[720px]">
+                            <table class="w-full text-left border-collapse min-w-[980px]">
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Placa</th>
                                         <th class="p-4">Modelo / Ano</th>
                                         <th class="p-4">KM Atual / Próx. Óleo</th>
                                         <th class="p-4">Valor Base</th>
+                                        <th class="p-4">ROI (Receita / Gasto / Lucro)</th>
                                         <th class="p-4">Status</th>
                                         <th class="p-4 text-right">Ações</th>
                                     </tr>
@@ -241,12 +289,11 @@
                     </div>
                 </div>
 
-                <!-- ==================== TAB: CONTRACTS ==================== -->
                 <div id="tab-contracts" class="space-y-5 hidden">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
                             <h2 class="text-lg font-bold">Contratos & Locatários</h2>
-                            <p class="text-xs text-slate-400 mt-1">Gerencie locações, receba parcelas direto no caixa e gere recibos.</p>
+                            <p class="text-xs text-slate-400 mt-1">Status de vencimento, cobrança via WhatsApp, recibos e encerramento com caução.</p>
                         </div>
                         <div class="flex w-full sm:w-auto gap-2">
                             <select id="filter-contract-status" onchange="render()" class="bg-darkBg border border-darkBorder rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-copper">
@@ -262,14 +309,13 @@
 
                     <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[820px]">
+                            <table class="w-full text-left border-collapse min-w-[1100px]">
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Locatário / Doc</th>
                                         <th class="p-4">Moto</th>
                                         <th class="p-4">Plano / Valor</th>
-                                        <th class="p-4">Caução</th>
-                                        <th class="p-4">Início</th>
+                                        <th class="p-4">Próx. Vencimento</th>
                                         <th class="p-4">Status</th>
                                         <th class="p-4 text-right">Ações</th>
                                     </tr>
@@ -280,12 +326,11 @@
                     </div>
                 </div>
 
-                <!-- ==================== TAB: FINANCIAL ==================== -->
                 <div id="tab-financial" class="space-y-5 hidden">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
                             <h2 class="text-lg font-bold">Fluxo de Caixa Detalhado</h2>
-                            <p class="text-xs text-slate-400 mt-1">Todas as entradas de aluguéis e saídas operacionais registradas.</p>
+                            <p class="text-xs text-slate-400 mt-1">Todas as entradas de aluguéis, devoluções de caução e saídas registradas.</p>
                         </div>
                         <div class="flex w-full sm:w-auto gap-2">
                             <select id="filter-fin-type" onchange="render()" class="bg-darkBg border border-darkBorder rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-copper">
@@ -318,7 +363,6 @@
                     </div>
                 </div>
 
-                <!-- ==================== TAB: MAINTENANCE ==================== -->
                 <div id="tab-maintenance" class="space-y-5 hidden">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
@@ -375,7 +419,6 @@
             </main>
         </div>
 
-        <!-- NAVEGAÇÃO INFERIOR MOBILE (BOTTOM BAR) -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 bg-darkCard/95 backdrop-blur-lg border-t border-darkBorder flex justify-around items-center h-16 z-30 px-1">
             <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="mob-nav flex flex-col items-center justify-center flex-1 py-1 text-copper">
                 <span class="text-lg">📊</span>
@@ -399,8 +442,6 @@
             </button>
         </nav>
     </div>
-
-    <!-- ==================== MODAIS ==================== -->
 
     <!-- MODAL: Cadastrar / Editar Moto -->
     <div id="vehicle-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
@@ -444,6 +485,23 @@
                             <option value="Manutencao">Em Manutenção</option>
                             <option value="Alugada">Alugada</option>
                         </select>
+                    </div>
+                </div>
+                <div class="border-t border-darkBorder pt-3">
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Vencimento de Documentos (alerta 30 dias antes)</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-medium text-slate-400 mb-1">IPVA</label>
+                            <input type="date" id="v-due-ipva" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-slate-400 mb-1">Licenciamento</label>
+                            <input type="date" id="v-due-licen" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-slate-400 mb-1">Seguro</label>
+                            <input type="date" id="v-due-seguro" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
+                        </div>
                     </div>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
@@ -501,7 +559,22 @@
                         <input type="date" id="c-start-date" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
-                <div class="flex items-center space-x-2 pt-1">
+                <div class="border-t border-darkBorder pt-3">
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Vistoria de Entrega (checklist)</p>
+                    <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Pneus" checked> Pneus</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Freios" checked> Freios</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Luzes" checked> Luzes / Faróis</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Retrovisores" checked> Retrovisores</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Carenagem" checked> Carenagem</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" class="chk-item accent-copper w-4 h-4" data-item="Documentação" checked> Documentação</label>
+                    </div>
+                    <div class="mt-2">
+                        <label class="block text-[10px] font-medium text-slate-400 mb-1">Acessórios entregues / Observações</label>
+                        <input type="text" id="c-checklist-obs" placeholder="Ex: 02 capacetes, 01 chave reserva" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
                     <input type="checkbox" id="c-launch-first" checked class="accent-copper w-4 h-4">
                     <label for="c-launch-first" class="text-xs text-slate-300">Lançar 1ª parcela automaticamente no Caixa</label>
                 </div>
@@ -600,6 +673,40 @@
         </div>
     </div>
 
+    <!-- MODAL: Encerramento com Acerto de Caução -->
+    <div id="caucao-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100">Encerrar Contrato & Acerto de Caução</h3>
+            <div class="bg-darkBg border border-darkBorder rounded-xl p-3 text-xs text-slate-300 space-y-1">
+                <p><strong>Locatário:</strong> <span id="caucao-client">-</span></p>
+                <p><strong>Moto:</strong> <span id="caucao-plate">-</span></p>
+                <p><strong>Caução registrado:</strong> <span id="caucao-total" class="text-copper font-bold">R$ 0,00</span></p>
+            </div>
+            <form id="caucao-form" onsubmit="confirmCaucao(event)" class="space-y-4">
+                <input type="hidden" id="caucao-contract-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Valor Devolvido ao Locatário (R$)</label>
+                    <input type="number" step="0.01" id="caucao-returned" value="0" min="0" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Valor Retido (avarias / diárias / multas) (R$)</label>
+                    <input type="number" step="0.01" id="caucao-retained" value="0" min="0" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Motivo da Retenção / Observações</label>
+                    <input type="text" id="caucao-reason" placeholder="Ex: Farol quebrado e 2 diárias em atraso" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                </div>
+                <p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2 rounded-lg">
+                    ⚠️ A devolução do caução será lançada como <strong>Saída</strong> no caixa. A retenção <strong>não</strong> é lançada (o valor original já entrou como caução no ato do contrato).
+                </p>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
+                    <button type="button" onclick="closeModal('caucao-modal')" class="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
+                    <button type="submit" class="bg-rose-500 hover:bg-rose-400 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">Confirmar Encerramento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL: Visualizar / Imprimir Contrato -->
     <div id="receipt-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
         <div class="bg-darkCard border border-darkBorder w-full max-w-xl rounded-2xl p-6 space-y-5 shadow-2xl my-auto">
@@ -608,7 +715,6 @@
                 <button onclick="closeModal('receipt-modal')" class="text-slate-400 hover:text-white text-sm">✕</button>
             </div>
             <div id="print-area" class="bg-white text-slate-900 p-6 rounded-xl text-xs leading-relaxed space-y-3">
-                <!-- Preenchido via JS -->
             </div>
             <div class="flex justify-end space-x-3">
                 <button onclick="closeModal('receipt-modal')" class="px-4 py-2 text-xs text-slate-400">Fechar</button>
@@ -619,23 +725,27 @@
 
     <script>
         /* ==========================================================================
-           BANCO DE DADOS PERMANENTE (IndexedDB) + MIGRAÇÃO AUTOMÁTICA
+           BANCO DE DADOS (IndexedDB) — versão robusta
            ========================================================================== */
         const DB_NAME = 'MGB_Locacao_DB';
         const DB_VERSION = 1;
         let db = null;
+        let dbReady = false;
+        let dbError = null;
 
-        let state = {
-            vehicles: [],
-            contracts: [],
-            transactions: [],
-            maintenance: []
-        };
+        let state = { vehicles: [], contracts: [], transactions: [], maintenance: [] };
+        let appSettings = { pin: null, lastBackup: null };
 
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, DB_VERSION);
-
+                let request;
+                try {
+                    request = indexedDB.open(DB_NAME, DB_VERSION);
+                } catch (err) {
+                    console.error('[DB] Falha ao abrir indexedDB:', err);
+                    dbError = 'IndexedDB indisponível neste navegador/modo. Use um navegador atualizado ou desative o modo privado.';
+                    return reject(new Error(dbError));
+                }
                 request.onupgradeneeded = (e) => {
                     const database = e.target.result;
                     ['vehicles', 'contracts', 'transactions', 'maintenance'].forEach(storeName => {
@@ -643,46 +753,85 @@
                             database.createObjectStore(storeName, { keyPath: 'id' });
                         }
                     });
+                    if (!database.objectStoreNames.contains('settings')) {
+                        database.createObjectStore('settings', { keyPath: 'key' });
+                    } else {
+                        // Corrige caso o store 'settings' tenha sido criado com keyPath errado em versões anteriores
+                        const tx = e.target.transaction;
+                        const settingsStore = tx.objectStore('settings');
+                        if (settingsStore.keyPath !== 'key') {
+                            database.deleteObjectStore('settings');
+                            database.createObjectStore('settings', { keyPath: 'key' });
+                        }
+                    }
                 };
-
                 request.onsuccess = async (e) => {
                     db = e.target.result;
-                    await loadAllFromDB();
-                    resolve();
+                    db.onerror = (ev) => console.error('[DB] Erro global:', ev.target.error);
+                    try {
+                        await loadAllFromDB();
+                        dbReady = true;
+                        resolve();
+                    } catch (err) {
+                        console.error('[DB] Erro ao carregar dados:', err);
+                        dbError = 'Erro ao carregar dados: ' + err.message;
+                        reject(err);
+                    }
                 };
-
                 request.onerror = (e) => {
-                    console.error('Erro IndexedDB:', e);
-                    reject(e);
+                    console.error('[DB] Erro ao abrir:', e.target.error);
+                    dbError = 'Erro ao abrir o banco: ' + (e.target.error ? e.target.error.message : 'desconhecido');
+                    reject(e.target.error);
+                };
+                request.onblocked = () => {
+                    console.warn('[DB] Bloqueado por outra aba aberta.');
                 };
             });
         }
 
         function dbPut(storeName, item) {
             return new Promise((resolve, reject) => {
-                const tx = db.transaction(storeName, 'readwrite');
-                tx.objectStore(storeName).put(item);
-                tx.oncomplete = () => resolve();
-                tx.onerror = (e) => reject(e);
+                if (!db) return reject(new Error('Banco não inicializado'));
+                try {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    tx.objectStore(storeName).put(item);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e.target.error || new Error('Erro ao salvar'));
+                    tx.onabort = (e) => reject(e.target.error || new Error('Transação abortada'));
+                } catch (err) {
+                    reject(err);
+                }
             });
         }
-
         function dbDelete(storeName, id) {
             return new Promise((resolve, reject) => {
+                if (!db) return reject(new Error('Banco não inicializado'));
                 const tx = db.transaction(storeName, 'readwrite');
                 tx.objectStore(storeName).delete(id);
                 tx.oncomplete = () => resolve();
-                tx.onerror = (e) => reject(e);
+                tx.onerror = (e) => reject(e.target.error);
             });
         }
-
         function dbGetAll(storeName) {
             return new Promise((resolve, reject) => {
+                if (!db) return reject(new Error('Banco não inicializado'));
                 const tx = db.transaction(storeName, 'readonly');
                 const req = tx.objectStore(storeName).getAll();
                 req.onsuccess = () => resolve(req.result || []);
-                req.onerror = (e) => reject(e);
+                req.onerror = (e) => reject(e.target.error);
             });
+        }
+        function dbGetSetting(key) {
+            return new Promise((resolve, reject) => {
+                if (!db) return reject(new Error('Banco não inicializado'));
+                const tx = db.transaction('settings', 'readonly');
+                const req = tx.objectStore('settings').get(key);
+                req.onsuccess = () => resolve(req.result ? req.result.value : null);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+        function dbSetSetting(key, value) {
+            return dbPut('settings', { key, value });
         }
 
         async function loadAllFromDB() {
@@ -690,110 +839,267 @@
             state.contracts = await dbGetAll('contracts');
             state.transactions = await dbGetAll('transactions');
             state.maintenance = await dbGetAll('maintenance');
+            appSettings.pin = await dbGetSetting('pin');
+            appSettings.lastBackup = await dbGetSetting('lastBackup');
 
-            // Migra dados do localStorage v4 se o IndexedDB estiver vazio
-            if (state.vehicles.length === 0 && state.contracts.length === 0) {
-                const legacy = JSON.parse(localStorage.getItem('mgb_locacao_v4_state'));
-                if (legacy) {
-                    for (const v of (legacy.vehicles || [])) {
-                        await dbPut('vehicles', { km: 0, nextOilKm: 1000, rate: 350, ...v });
+            // Migração legada
+            if (state.vehicles.length === 0 && state.contracts.length === 0 && !localStorage.getItem('mgb_migrated')) {
+                try {
+                    const legacy = JSON.parse(localStorage.getItem('mgb_locacao_v4_state'));
+                    if (legacy && (legacy.vehicles || []).length > 0) {
+                        for (const v of (legacy.vehicles || [])) await dbPut('vehicles', { km: 0, nextOilKm: 1000, rate: 350, dueIpva: '', dueLicen: '', dueSeguro: '', ...v });
+                        for (const c of (legacy.contracts || [])) await dbPut('contracts', { doc: '-', phone: '', period: 'Semanal', deposit: 0, startDate: todayISO(), checklist: null, ...c });
+                        for (const t of (legacy.transactions || [])) await dbPut('transactions', { date: todayISO(), ...t });
+                        for (const m of (legacy.maintenance || [])) await dbPut('maintenance', m);
+                        localStorage.setItem('mgb_migrated', '1');
+                        return loadAllFromDB();
                     }
-                    for (const c of (legacy.contracts || [])) {
-                        await dbPut('contracts', { doc: '-', phone: '', period: 'Semanal', deposit: 0, startDate: todayISO(), ...c });
-                    }
-                    for (const t of (legacy.transactions || [])) {
-                        await dbPut('transactions', { date: todayISO(), ...t });
-                    }
-                    for (const m of (legacy.maintenance || [])) {
-                        await dbPut('maintenance', m);
-                    }
-                    await loadAllFromDB();
-                    return;
-                } else {
-                    // Dados iniciais de exemplo na primeira abertura
-                    await seedInitialData();
-                    return;
-                }
+                } catch (e) { console.warn('Migração falhou:', e); }
+                await seedInitialData();
             }
-            render();
         }
 
         async function seedInitialData() {
-            const v1 = { id: 1, plate: 'ABC-1D23', model: 'Honda CG 160 Titan', year: 2024, km: 14200, nextOilKm: 15000, rate: 350, status: 'Alugada' };
-            const v2 = { id: 2, plate: 'XYZ-9A88', model: 'Yamaha Fazer 250', year: 2023, km: 22900, nextOilKm: 23000, rate: 420, status: 'Parada' };
-            const c1 = { id: 101, client: 'Carlos Silva', doc: '123.456.789-00', phone: '85999990000', plate: 'ABC-1D23', period: 'Semanal', value: 350, deposit: 500, startDate: todayISO(), status: 'Ativo' };
-            const t1 = { id: 201, date: todayISO(), desc: 'Aluguel Semanal - Carlos Silva', type: 'Entrada', plate: 'ABC-1D23', value: 350 };
-            const m1 = { id: 301, category: 'Manutenção', desc: 'Troca de óleo e filtro', plate: 'XYZ-9A88', date: todayISO(), value: 95 };
+            try {
+                const v1 = { id: 1, plate: 'ABC-1D23', model: 'Honda CG 160 Titan', year: 2024, km: 14200, nextOilKm: 15000, rate: 350, status: 'Alugada', dueIpva: '', dueLicen: '', dueSeguro: '' };
+                const v2 = { id: 2, plate: 'XYZ-9A88', model: 'Yamaha Fazer 250', year: 2023, km: 22900, nextOilKm: 23000, rate: 420, status: 'Parada', dueIpva: '', dueLicen: '', dueSeguro: '' };
+                const c1 = { id: 101, client: 'Carlos Silva', doc: '123.456.789-00', phone: '85999990000', plate: 'ABC-1D23', period: 'Semanal', value: 350, deposit: 500, startDate: todayISO(), status: 'Ativo', lastPaymentDate: todayISO(), checklist: null };
+                const t1 = { id: 201, date: todayISO(), desc: 'Aluguel Semanal - Carlos Silva', type: 'Entrada', plate: 'ABC-1D23', value: 350 };
+                const m1 = { id: 301, category: 'Manutenção', desc: 'Troca de óleo e filtro', plate: 'XYZ-9A88', date: todayISO(), value: 95 };
+                await dbPut('vehicles', v1); await dbPut('vehicles', v2);
+                await dbPut('contracts', c1); await dbPut('transactions', t1);
+                await dbPut('maintenance', m1);
+                await loadAllFromDB();
+            } catch (e) {
+                console.warn('[DB] Seed falhou:', e);
+            }
+        }
 
-            await dbPut('vehicles', v1);
-            await dbPut('vehicles', v2);
-            await dbPut('contracts', c1);
-            await dbPut('transactions', t1);
-            await dbPut('maintenance', m1);
-            await loadAllFromDB();
+        /* ==========================================================================
+           TELA DE BLOQUEIO / PIN
+           ========================================================================== */
+        let pinBuffer = '';
+        let pinStage = 'unlock';
+        let pinFirstInput = '';
+
+        function updatePinDots() {
+            document.querySelectorAll('.pin-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i < pinBuffer.length);
+            });
+        }
+
+        function setLockMessage(title, subtitle, isError = false) {
+            const t = document.getElementById('lock-title');
+            const sub = document.getElementById('lock-subtitle');
+            if (t) t.innerText = title;
+            if (sub) {
+                sub.innerText = subtitle;
+                sub.classList.toggle('text-rose-400', isError);
+                sub.classList.toggle('text-slate-400', !isError);
+            }
+        }
+
+        function pinKey(k) {
+            if (k === 'C') { pinBuffer = ''; updatePinDots(); return; }
+            if (k === 'OK') { submitPin(); return; }
+            if (pinBuffer.length < 4) { pinBuffer += k; updatePinDots(); }
+            if (pinBuffer.length === 4) setTimeout(submitPin, 150);
+        }
+
+        async function submitPin() {
+            if (pinBuffer.length !== 4) return;
+            const entered = pinBuffer;
+            pinBuffer = '';
+            updatePinDots();
+
+            if (pinStage === 'create') {
+                pinFirstInput = entered;
+                pinStage = 'confirm';
+                setLockMessage('Confirme o PIN', 'Digite novamente os 4 dígitos para confirmar');
+                return;
+            }
+
+            if (pinStage === 'confirm') {
+                if (entered !== pinFirstInput) {
+                    pinFirstInput = '';
+                    pinStage = 'create';
+                    setLockMessage('PIN não confere', 'Os PINs digitados são diferentes. Crie novamente.', true);
+                    setTimeout(() => { if (pinStage === 'create') setLockMessage('Criar PIN de Acesso', 'Defina um PIN de 4 dígitos para proteger o sistema'); }, 2200);
+                    return;
+                }
+                try {
+                    if (!dbReady) throw new Error('Banco ainda não está pronto. Aguarde 1 segundo e tente novamente.');
+                    await dbSetSetting('pin', entered);
+                    const verify = await dbGetSetting('pin');
+                    if (verify !== entered) throw new Error('O PIN não foi gravado corretamente.');
+                    appSettings.pin = entered;
+                    pinFirstInput = '';
+                    pinStage = 'unlock';
+                    console.log('[PIN] Criado com sucesso. Abrindo app...');
+                    showApp();
+                } catch (err) {
+                    console.error('[PIN] Erro ao salvar:', err);
+                    pinFirstInput = '';
+                    pinStage = 'create';
+                    setLockMessage('Erro ao salvar PIN', err.message || 'Não foi possível gravar.', true);
+                    setTimeout(() => { if (pinStage === 'create') setLockMessage('Criar PIN de Acesso', 'Defina um PIN de 4 dígitos para proteger o sistema'); }, 3500);
+                }
+                return;
+            }
+
+            if (entered === appSettings.pin) {
+                showApp();
+            } else {
+                setLockMessage('Acesso Protegido', 'PIN incorreto. Tente novamente.', true);
+                setTimeout(() => { if (pinStage === 'unlock') setLockMessage('Acesso Protegido', 'Digite seu PIN de 4 dígitos'); }, 2000);
+            }
+        }
+
+        function showLockScreen() {
+            const lockScreen = document.getElementById('lock-screen');
+            const appRoot = document.getElementById('app-root');
+            if (lockScreen) { lockScreen.classList.remove('hidden'); lockScreen.style.display = 'flex'; }
+            if (appRoot) { appRoot.classList.add('hidden'); appRoot.style.display = 'none'; }
+
+            pinBuffer = ''; pinFirstInput = ''; updatePinDots();
+
+            const btnForgot = document.getElementById('btn-forgot-pin');
+            const btnReset = document.getElementById('btn-reset-all');
+            const btnCreate = document.getElementById('btn-create-pin');
+            if (btnForgot) btnForgot.classList.add('hidden');
+            if (btnReset) btnReset.classList.add('hidden');
+            if (btnCreate) btnCreate.classList.add('hidden');
+
+            if (dbError) {
+                pinStage = 'unlock';
+                setLockMessage('Erro no banco de dados', dbError, true);
+                if (btnReset) btnReset.classList.remove('hidden');
+                return;
+            }
+
+            if (!dbReady) {
+                setLockMessage('Aguarde...', 'Carregando banco de dados...');
+                return;
+            }
+
+            if (!appSettings.pin) {
+                pinStage = 'create';
+                setLockMessage('Criar PIN de Acesso', 'Defina um PIN de 4 dígitos para proteger o sistema');
+            } else {
+                pinStage = 'unlock';
+                setLockMessage('Acesso Protegido', 'Digite seu PIN de 4 dígitos');
+                if (btnForgot) btnForgot.classList.remove('hidden');
+                if (btnReset) btnReset.classList.remove('hidden');
+                if (btnCreate) btnCreate.classList.remove('hidden');
+            }
+        }
+
+        function showApp() {
+            const lockScreen = document.getElementById('lock-screen');
+            const appRoot = document.getElementById('app-root');
+            if (lockScreen) { lockScreen.classList.add('hidden'); lockScreen.style.display = 'none'; }
+            if (appRoot) { appRoot.classList.remove('hidden'); appRoot.style.display = 'flex'; }
+
+            pinStage = 'unlock'; pinBuffer = ''; pinFirstInput = ''; updatePinDots();
+
+            try { render(); } catch (err) { console.error('[render] Erro:', err); }
+        }
+
+        function forceCreatePin() {
+            if (!dbReady) { alert('Aguarde o banco carregar.'); return; }
+            if (!confirm('Isso vai substituir o PIN atual por um novo. Seus dados NÃO serão apagados.\n\nDeseja criar um novo PIN agora?')) return;
+            appSettings.pin = null;
+            pinBuffer = ''; pinFirstInput = ''; pinStage = 'create';
+            updatePinDots();
+            setLockMessage('Criar Novo PIN', 'Defina um PIN de 4 dígitos');
+            ['btn-forgot-pin','btn-reset-all','btn-create-pin'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+        }
+
+        function forceCreatePinFromApp() {
+            if (!confirm('Definir um novo PIN? Você será redirecionado para a tela de criação.')) return;
+            appSettings.pin = null;
+            lockApp();
+            pinStage = 'create';
+            setLockMessage('Criar Novo PIN', 'Defina um PIN de 4 dígitos');
+            const bc = document.getElementById('btn-create-pin');
+            if (bc) bc.classList.add('hidden');
+        }
+
+        function lockApp() {
+            pinBuffer = ''; pinFirstInput = '';
+            showLockScreen();
+            if (appSettings.pin) {
+                const bc = document.getElementById('btn-create-pin');
+                if (bc) bc.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('btn-forgot-pin').onclick = async () => {
+            if (!dbReady) { alert('Banco não está pronto.'); return; }
+            if (!confirm('Esqueceu o PIN?\n\nO PIN atual será apagado. Seus dados NÃO serão apagados.\n\nDeseja redefinir agora?')) return;
+            try {
+                await dbSetSetting('pin', null);
+                appSettings.pin = null;
+                showLockScreen();
+            } catch (err) {
+                alert('Erro ao redefinir: ' + err.message);
+            }
+        };
+
+        async function resetAllData() {
+            if (!dbReady) { alert('Banco não está pronto. Recarregue a página.'); return; }
+            if (!confirm('⚠️ ATENÇÃO: Isso apagará TODOS os dados (frota, contratos, caixa, manutenções e PIN).\n\nTem certeza?')) return;
+            if (!confirm('Última confirmação. Todos os dados serão PERDIDOS DEFINITIVAMENTE. Continuar?')) return;
+            try {
+                for (const store of ['vehicles','contracts','transactions','maintenance','settings']) {
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction(store, 'readwrite');
+                        tx.objectStore(store).clear();
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = (e) => reject(e.target.error);
+                    });
+                }
+                localStorage.removeItem('mgb_migrated');
+                alert('Todos os dados foram apagados. O sistema será reiniciado.');
+                location.reload();
+            } catch (err) {
+                alert('Erro ao apagar: ' + err.message);
+            }
         }
 
         /* ==========================================================================
            UTILITÁRIOS
            ========================================================================== */
-        function todayISO() {
-            return new Date().toISOString().split('T')[0];
-        }
-
-        function formatBRL(val) {
-            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function formatDateBR(iso) {
-            if (!iso) return '-';
-            const parts = iso.split('-');
-            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
-        }
-
-        function esc(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
-        }
+        function todayISO() { return new Date().toISOString().split('T')[0]; }
+        function formatBRL(val) { return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+        function formatDateBR(iso) { if (!iso) return '-'; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
+        function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+        function daysDiff(fromISO, toISO) { if (!fromISO) return 0; const a = new Date(fromISO + 'T00:00:00'); const b = toISO ? new Date(toISO + 'T00:00:00') : new Date(); b.setHours(0,0,0,0); return Math.round((b - a) / 86400000); }
+        function addDaysISO(iso, days) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
+        function periodDays(p) { return p === 'Semanal' ? 7 : (p === 'Quinzenal' ? 15 : 30); }
+        function computeNextDue(c) { let base = c.lastPaymentDate || c.startDate; if (!base) return null; const step = periodDays(c.period); let next = addDaysISO(base, step); let g = 0; while (daysDiff(next) < 0 && g < 200) { next = addDaysISO(next, step); g++; } return next; }
+        function dueStatus(c) { const next = computeNextDue(c); if (!next) return { next: null, label: 'Sem data', cls: 'bg-slate-500/10 text-slate-400', days: 0 }; const d = daysDiff(next); if (d < 0) return { next, label: 'Atrasado', cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30', days: d }; if (d === 0) return { next, label: 'Vence hoje', cls: 'bg-amber-500/15 text-amber-300 border border-amber-500/30', days: d }; return { next, label: 'Em dia', cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30', days: d }; }
 
         /* ==========================================================================
-           NAVEGAÇÃO E MODAIS
+           NAVEGAÇÃO
            ========================================================================== */
         function switchTab(tabId) {
-            ['dashboard', 'vehicles', 'contracts', 'financial', 'maintenance'].forEach(t => {
+            ['dashboard','vehicles','contracts','financial','maintenance'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
-                
-                const dBtn = document.getElementById(`desk-nav-${t}`);
-                if (dBtn) dBtn.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkHover hover:text-slate-200 transition";
-                
-                const mBtn = document.getElementById(`mob-nav-${t}`);
-                if (mBtn) mBtn.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-slate-400";
+                const d = document.getElementById(`desk-nav-${t}`); if (d) d.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkHover hover:text-slate-200 transition";
+                const m = document.getElementById(`mob-nav-${t}`); if (m) m.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-slate-400";
             });
-
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            
-            const activeDesk = document.getElementById(`desk-nav-${tabId}`);
-            if (activeDesk) activeDesk.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium bg-copper/15 text-copper border border-copper/30 transition";
-            
-            const activeMob = document.getElementById(`mob-nav-${tabId}`);
-            if (activeMob) activeMob.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-copper font-semibold";
-
-            const titles = {
-                dashboard: 'Dashboard Geral',
-                vehicles: 'Frota & Quilometragem',
-                contracts: 'Contratos & Locatários',
-                financial: 'Fluxo de Caixa',
-                maintenance: 'Manutenção & Documentos'
-            };
+            const ad = document.getElementById(`desk-nav-${tabId}`); if (ad) ad.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium bg-copper/15 text-copper border border-copper/30 transition";
+            const am = document.getElementById(`mob-nav-${tabId}`); if (am) am.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-copper font-semibold";
+            const titles = { dashboard: 'Dashboard Geral', vehicles: 'Frota & Quilometragem', contracts: 'Contratos & Locatários', financial: 'Fluxo de Caixa', maintenance: 'Manutenção & Documentos' };
             document.getElementById('page-title').innerText = titles[tabId];
             render();
         }
 
         function openModal(modalId) {
             const modal = document.getElementById(modalId);
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
+            modal.classList.remove('hidden'); modal.classList.add('flex');
             if (modalId === 'vehicle-modal' && !document.getElementById('v-id').value) {
                 document.getElementById('vehicle-modal-title').innerText = 'Cadastrar Nova Moto';
                 document.getElementById('vehicle-form').reset();
@@ -805,55 +1111,29 @@
                 document.getElementById('c-start-date').value = todayISO();
                 autoFillContractRate();
             }
-            if (modalId === 'transaction-modal') {
-                populateVehicleSelect('t-vehicle', 'Todas', true);
-                document.getElementById('t-date').value = todayISO();
-            }
-            if (modalId === 'maintenance-modal') {
-                populateVehicleSelect('m-vehicle', 'Todas', true);
-                document.getElementById('m-date').value = todayISO();
-            }
+            if (modalId === 'transaction-modal') { populateVehicleSelect('t-vehicle', 'Todas', true); document.getElementById('t-date').value = todayISO(); }
+            if (modalId === 'maintenance-modal') { populateVehicleSelect('m-vehicle', 'Todas', true); document.getElementById('m-date').value = todayISO(); }
         }
-
         function closeModal(modalId) {
             const modal = document.getElementById(modalId);
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            if (modalId === 'vehicle-modal') {
-                document.getElementById('v-id').value = '';
-                document.getElementById('vehicle-form').reset();
-            }
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            if (modalId === 'vehicle-modal') { document.getElementById('v-id').value = ''; document.getElementById('vehicle-form').reset(); }
         }
-
-        function populateVehicleSelect(elementId, filterStatus, includeAll = false) {
-            const select = document.getElementById(elementId);
-            select.innerHTML = '';
-            if (includeAll) {
-                select.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
-            }
-            let list = state.vehicles;
-            if (filterStatus !== 'Todas') {
-                list = state.vehicles.filter(v => v.status === filterStatus);
-            }
-            if (list.length === 0 && !includeAll) {
-                select.innerHTML = '<option value="">Nenhuma moto disponível na garagem</option>';
-                return;
-            }
-            list.forEach(v => {
-                select.innerHTML += `<option value="${esc(v.plate)}">${esc(v.model)} (${esc(v.plate)})</option>`;
-            });
+        function populateVehicleSelect(el, filter, includeAll = false) {
+            const s = document.getElementById(el); s.innerHTML = '';
+            if (includeAll) s.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
+            let list = state.vehicles; if (filter !== 'Todas') list = state.vehicles.filter(v => v.status === filter);
+            if (list.length === 0 && !includeAll) { s.innerHTML = '<option value="">Nenhuma moto disponível na garagem</option>'; return; }
+            list.forEach(v => { s.innerHTML += `<option value="${esc(v.plate)}">${esc(v.model)} (${esc(v.plate)})</option>`; });
         }
-
         function autoFillContractRate() {
             const plate = document.getElementById('c-vehicle').value;
-            const v = state.vehicles.find(item => item.plate === plate);
-            if (v && v.rate) {
-                document.getElementById('c-value').value = v.rate;
-            }
+            const v = state.vehicles.find(i => i.plate === plate);
+            if (v && v.rate) document.getElementById('c-value').value = v.rate;
         }
 
         /* ==========================================================================
-           OPERAÇÕES CRUD (SALVANDO NO INDEXEDDB)
+           CRUD
            ========================================================================== */
         async function saveVehicle(e) {
             e.preventDefault();
@@ -865,25 +1145,17 @@
             const nextOilKm = parseInt(document.getElementById('v-next-oil').value) || (km + 1000);
             const rate = parseFloat(document.getElementById('v-rate').value) || 0;
             const status = document.getElementById('v-status').value;
-
-            if (!idVal && state.vehicles.some(v => v.plate === plate)) {
-                alert('Já existe uma moto cadastrada com esta placa!');
-                return;
-            }
-
-            const vehicle = {
-                id: idVal ? Number(idVal) : Date.now(),
-                plate, model, year, km, nextOilKm, rate, status
-            };
-
-            await dbPut('vehicles', vehicle);
-            closeModal('vehicle-modal');
-            await loadAllFromDB();
+            const dueIpva = document.getElementById('v-due-ipva').value || '';
+            const dueLicen = document.getElementById('v-due-licen').value || '';
+            const dueSeguro = document.getElementById('v-due-seguro').value || '';
+            if (!idVal && state.vehicles.some(v => v.plate === plate)) { alert('Já existe uma moto com esta placa!'); return; }
+            const existing = idVal ? state.vehicles.find(v => v.id === Number(idVal)) : null;
+            const vehicle = { id: idVal ? Number(idVal) : Date.now(), plate, model, year, km, nextOilKm, rate, status, dueIpva, dueLicen, dueSeguro, ...(existing ? { createdAt: existing.createdAt } : { createdAt: todayISO() }) };
+            try { await dbPut('vehicles', vehicle); closeModal('vehicle-modal'); await loadAllFromDB(); render(); }
+            catch (err) { alert('Erro ao salvar: ' + err.message); }
         }
-
         function editVehicle(id) {
-            const v = state.vehicles.find(item => item.id === id);
-            if (!v) return;
+            const v = state.vehicles.find(i => i.id === id); if (!v) return;
             document.getElementById('v-id').value = v.id;
             document.getElementById('v-plate').value = v.plate;
             document.getElementById('v-model').value = v.model;
@@ -892,21 +1164,20 @@
             document.getElementById('v-next-oil').value = v.nextOilKm || 1000;
             document.getElementById('v-rate').value = v.rate || '';
             document.getElementById('v-status').value = v.status;
+            document.getElementById('v-due-ipva').value = v.dueIpva || '';
+            document.getElementById('v-due-licen').value = v.dueLicen || '';
+            document.getElementById('v-due-seguro').value = v.dueSeguro || '';
             document.getElementById('vehicle-modal-title').innerText = `Editar Moto (${v.plate})`;
             openModal('vehicle-modal');
         }
-
         async function updateVehicleKm(id) {
-            const v = state.vehicles.find(item => item.id === id);
-            if (!v) return;
+            const v = state.vehicles.find(i => i.id === id); if (!v) return;
             const newKm = prompt(`Atualizar KM atual de ${v.model} (${v.plate}):`, v.km || 0);
             if (newKm !== null && !isNaN(parseInt(newKm))) {
                 v.km = parseInt(newKm);
-                await dbPut('vehicles', v);
-                await loadAllFromDB();
+                try { await dbPut('vehicles', v); await loadAllFromDB(); render(); } catch (err) { alert('Erro: ' + err.message); }
             }
         }
-
         async function saveContract(e) {
             e.preventDefault();
             const client = document.getElementById('c-client').value.trim();
@@ -918,71 +1189,65 @@
             const deposit = parseFloat(document.getElementById('c-deposit').value) || 0;
             const startDate = document.getElementById('c-start-date').value;
             const launchFirst = document.getElementById('c-launch-first').checked;
-
-            if (!plate) return alert('Selecione uma moto disponível!');
-
-            const v = state.vehicles.find(item => item.plate === plate);
-            if (v) {
-                v.status = 'Alugada';
-                await dbPut('vehicles', v);
-            }
-
-            const contract = {
-                id: Date.now(),
-                client, doc, phone, plate, period, value, deposit, startDate,
-                status: 'Ativo'
-            };
-            await dbPut('contracts', contract);
-
-            if (launchFirst) {
-                await dbPut('transactions', {
-                    id: Date.now() + 1,
-                    date: startDate,
-                    desc: `Aluguel (${period}) - ${client}`,
-                    type: 'Entrada',
-                    plate,
-                    value
-                });
-            }
-
-            document.getElementById('contract-form').reset();
-            closeModal('contract-modal');
-            await loadAllFromDB();
+            const checklistObs = document.getElementById('c-checklist-obs').value.trim();
+            const checklist = Array.from(document.querySelectorAll('.chk-item')).map(chk => ({ item: chk.dataset.item, ok: chk.checked }));
+            if (!plate) { alert('Selecione uma moto disponível!'); return; }
+            try {
+                const v = state.vehicles.find(i => i.plate === plate);
+                if (v) { v.status = 'Alugada'; await dbPut('vehicles', v); }
+                const contract = { id: Date.now(), client, doc, phone, plate, period, value, deposit, startDate, status: 'Ativo', lastPaymentDate: launchFirst ? startDate : null, checklist: { items: checklist, obs: checklistObs } };
+                await dbPut('contracts', contract);
+                if (launchFirst) await dbPut('transactions', { id: Date.now() + 1, date: startDate, desc: `Aluguel (${period}) - ${client}`, type: 'Entrada', plate, value });
+                document.getElementById('contract-form').reset();
+                closeModal('contract-modal');
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro ao salvar contrato: ' + err.message); }
         }
-
         async function receivePayment(contractId) {
-            const c = state.contracts.find(item => item.id === contractId);
-            if (!c) return;
-            if (!confirm(`Confirmar recebimento de ${formatBRL(c.value)} referente a ${c.client} (${c.plate})?`)) return;
-
-            await dbPut('transactions', {
-                id: Date.now(),
-                date: todayISO(),
-                desc: `Aluguel (${c.period}) - ${c.client}`,
-                type: 'Entrada',
-                plate: c.plate,
-                value: c.value
-            });
-            await loadAllFromDB();
+            const c = state.contracts.find(i => i.id === contractId); if (!c) return;
+            if (!confirm(`Confirmar recebimento de ${formatBRL(c.value)} de ${c.client} (${c.plate})?`)) return;
+            try {
+                const today = todayISO();
+                await dbPut('transactions', { id: Date.now(), date: today, desc: `Aluguel (${c.period}) - ${c.client}`, type: 'Entrada', plate: c.plate, value: c.value });
+                c.lastPaymentDate = today;
+                await dbPut('contracts', c);
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro: ' + err.message); }
         }
-
-        async function closeContract(id) {
-            const c = state.contracts.find(item => item.id === id);
-            if (!c) return;
-            if (!confirm(`Encerrar contrato de ${c.client} e liberar a moto ${c.plate} para a garagem?`)) return;
-
-            c.status = 'Encerrado';
-            c.endDate = todayISO();
-            await dbPut('contracts', c);
-
-            const v = state.vehicles.find(item => item.plate === c.plate);
-            if (v) {
-                v.status = 'Parada';
-                await dbPut('vehicles', v);
+        function openCaucaoModal(id) {
+            const c = state.contracts.find(i => i.id === id); if (!c) return;
+            document.getElementById('caucao-contract-id').value = c.id;
+            document.getElementById('caucao-client').innerText = c.client;
+            document.getElementById('caucao-plate').innerText = c.plate;
+            document.getElementById('caucao-total').innerText = formatBRL(c.deposit);
+            document.getElementById('caucao-returned').value = (c.deposit || 0).toFixed(2);
+            document.getElementById('caucao-retained').value = '0.00';
+            document.getElementById('caucao-reason').value = '';
+            openModal('caucao-modal');
+        }
+        async function confirmCaucao(e) {
+            e.preventDefault();
+            const id = Number(document.getElementById('caucao-contract-id').value);
+            const c = state.contracts.find(i => i.id === id); if (!c) return;
+            const returned = parseFloat(document.getElementById('caucao-returned').value) || 0;
+            const retained = parseFloat(document.getElementById('caucao-retained').value) || 0;
+            const reason = document.getElementById('caucao-reason').value.trim();
+            const total = c.deposit || 0;
+            if (Math.abs((returned + retained) - total) > 0.01) {
+                if (!confirm(`Atenção: devolvido ${formatBRL(returned)} + retido ${formatBRL(retained)} ≠ caução ${formatBRL(total)}. Continuar?`)) return;
             }
-            await loadAllFromDB();
+            try {
+                c.status = 'Encerrado'; c.endDate = todayISO();
+                c.depositReturned = returned; c.depositRetained = retained; c.retentionReason = reason;
+                await dbPut('contracts', c);
+                if (returned > 0) await dbPut('transactions', { id: Date.now(), date: todayISO(), desc: `Devolução de caução - ${c.client} (${c.plate})`, type: 'Saida', plate: c.plate, value: returned });
+                const v = state.vehicles.find(i => i.plate === c.plate);
+                if (v) { v.status = 'Parada'; await dbPut('vehicles', v); }
+                closeModal('caucao-modal');
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro: ' + err.message); }
         }
-
+        async function closeContract(id) { openCaucaoModal(id); }
         async function saveTransaction(e) {
             e.preventDefault();
             const desc = document.getElementById('t-desc').value.trim();
@@ -990,13 +1255,13 @@
             const date = document.getElementById('t-date').value;
             const plate = document.getElementById('t-vehicle').value;
             const value = parseFloat(document.getElementById('t-value').value);
-
-            await dbPut('transactions', { id: Date.now(), desc, type, date, plate, value });
-            document.getElementById('transaction-form').reset();
-            closeModal('transaction-modal');
-            await loadAllFromDB();
+            try {
+                await dbPut('transactions', { id: Date.now(), desc, type, date, plate, value });
+                document.getElementById('transaction-form').reset();
+                closeModal('transaction-modal');
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro: ' + err.message); }
         }
-
         async function saveMaintenance(e) {
             e.preventDefault();
             const category = document.getElementById('m-category').value;
@@ -1005,140 +1270,135 @@
             const date = document.getElementById('m-date').value;
             const value = parseFloat(document.getElementById('m-value').value);
             const resetOil = document.getElementById('m-reset-oil').checked;
-
-            await dbPut('maintenance', { id: Date.now(), category, desc, plate, date, value });
-
-            if (resetOil && plate !== 'Nenhuma') {
-                const v = state.vehicles.find(item => item.plate === plate);
-                if (v) {
-                    v.nextOilKm = (v.km || 0) + 1000;
-                    await dbPut('vehicles', v);
+            try {
+                await dbPut('maintenance', { id: Date.now(), category, desc, plate, date, value });
+                if (resetOil && plate !== 'Nenhuma') {
+                    const v = state.vehicles.find(i => i.plate === plate);
+                    if (v) { v.nextOilKm = (v.km || 0) + 1000; await dbPut('vehicles', v); }
                 }
-            }
-
-            document.getElementById('maintenance-form').reset();
-            closeModal('maintenance-modal');
-            await loadAllFromDB();
+                document.getElementById('maintenance-form').reset();
+                closeModal('maintenance-modal');
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro: ' + err.message); }
         }
-
         async function deleteItem(storeName, id) {
             if (storeName === 'vehicles') {
-                const v = state.vehicles.find(item => item.id === id);
-                if (v && v.status === 'Alugada') {
-                    alert('Não é possível excluir uma moto alugada. Encerre o contrato primeiro.');
-                    return;
-                }
+                const v = state.vehicles.find(i => i.id === id);
+                if (v && v.status === 'Alugada') { alert('Não é possível excluir uma moto alugada.'); return; }
             }
             if (!confirm('Deseja realmente excluir este registro?')) return;
-            await dbDelete(storeName, id);
-            await loadAllFromDB();
+            try { await dbDelete(storeName, id); await loadAllFromDB(); render(); }
+            catch (err) { alert('Erro: ' + err.message); }
         }
 
         /* ==========================================================================
-           CONTRATO IMPRIMÍVEL & BACKUP
+           RECIBO + WHATSAPP
            ========================================================================== */
         function openReceipt(contractId) {
-            const c = state.contracts.find(item => item.id === contractId);
-            const v = state.vehicles.find(item => item.plate === c.plate) || {};
-            if (!c) return;
-
+            const c = state.contracts.find(i => i.id === contractId); if (!c) return;
+            const v = state.vehicles.find(i => i.plate === c.plate) || {};
+            const checklistHtml = c.checklist && c.checklist.items ? c.checklist.items.map(it => `<span class="inline-block mr-2 ${it.ok ? 'text-slate-800' : 'text-slate-400 line-through'}">${it.ok ? '☑' : '☐'} ${esc(it.item)}</span>`).join('') : '<span class="text-slate-500">Não registrada</span>';
+            const obs = c.checklist && c.checklist.obs ? esc(c.checklist.obs) : '—';
+            const caucaoInfo = c.status === 'Encerrado' && (c.depositReturned !== undefined) ? `<p><strong>Acerto de Caução:</strong> Devolvido ${formatBRL(c.depositReturned)} • Retido ${formatBRL(c.depositRetained)} ${c.retentionReason ? `(${esc(c.retentionReason)})` : ''}</p>` : '';
             document.getElementById('print-area').innerHTML = `
                 <div class="border-b-2 border-slate-800 pb-3 flex justify-between items-center">
-                    <div>
-                        <h2 class="text-lg font-black uppercase">MGB LOCAÇÃO DE MOTOS</h2>
-                        <p class="text-[11px] text-slate-600">Comprovante e Termo de Locação de Veículo</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="font-bold">Contrato #${String(c.id).slice(-5)}</p>
-                        <p class="text-[11px]">Emissão: ${formatDateBR(todayISO())}</p>
-                    </div>
+                    <div><h2 class="text-lg font-black uppercase">MGB LOCAÇÃO DE MOTOS</h2><p class="text-[11px] text-slate-600">Comprovante e Termo de Locação</p></div>
+                    <div class="text-right"><p class="font-bold">Contrato #${String(c.id).slice(-5)}</p><p class="text-[11px]">Emissão: ${formatDateBR(todayISO())}</p></div>
                 </div>
                 <div class="grid grid-cols-2 gap-4 bg-slate-100 p-3 rounded">
-                    <div>
-                        <p class="font-bold uppercase text-[10px] text-slate-500">Locatário</p>
-                        <p class="font-bold">${esc(c.client)}</p>
-                        <p>CPF/CNH: ${esc(c.doc)}</p>
-                        <p>Telefone: ${esc(c.phone || '-')}</p>
-                    </div>
-                    <div>
-                        <p class="font-bold uppercase text-[10px] text-slate-500">Veículo Locado</p>
-                        <p class="font-bold">${esc(v.model || 'Motocicleta')}</p>
-                        <p>Placa: <strong>${esc(c.plate)}</strong> | Ano: ${esc(v.year || '-')}</p>
-                        <p>KM Entrega: ${v.km || 0} km</p>
-                    </div>
+                    <div><p class="font-bold uppercase text-[10px] text-slate-500">Locatário</p><p class="font-bold">${esc(c.client)}</p><p>CPF/CNH: ${esc(c.doc)}</p><p>Telefone: ${esc(c.phone || '-')}</p></div>
+                    <div><p class="font-bold uppercase text-[10px] text-slate-500">Veículo</p><p class="font-bold">${esc(v.model || 'Motocicleta')}</p><p>Placa: <strong>${esc(c.plate)}</strong> | Ano: ${esc(v.year || '-')}</p><p>KM: ${v.km || 0} km</p></div>
                 </div>
                 <div class="border border-slate-300 p-3 rounded space-y-1">
-                    <p><strong>Plano de Locação:</strong> ${esc(c.period)} — <strong>${formatBRL(c.value)}</strong></p>
-                    <p><strong>Caução / Garantia:</strong> ${formatBRL(c.deposit)}</p>
-                    <p><strong>Data de Início:</strong> ${formatDateBR(c.startDate)} | <strong>Status:</strong> ${esc(c.status)}</p>
+                    <p><strong>Plano:</strong> ${esc(c.period)} — <strong>${formatBRL(c.value)}</strong></p>
+                    <p><strong>Caução:</strong> ${formatBRL(c.deposit)}</p>
+                    <p><strong>Início:</strong> ${formatDateBR(c.startDate)} | <strong>Status:</strong> ${esc(c.status)}</p>
+                    ${caucaoInfo}
                 </div>
-                <p class="text-[11px] text-slate-600 text-justify">
-                    O locatário declara receber a motocicleta acima descrita em perfeitas condições de funcionamento e segurança, comprometendo-se a zelar pela conservação, respeitar as leis de trânsito, arcar com eventuais infrações cometidas durante a vigência e realizar as trocas de óleo no prazo estipulado pela locadora.
-                </p>
+                <div class="border border-slate-300 p-3 rounded">
+                    <p class="font-bold uppercase text-[10px] text-slate-500 mb-1">Vistoria</p>
+                    <p class="mb-1">${checklistHtml}</p>
+                    <p class="text-[11px]"><strong>Obs.:</strong> ${obs}</p>
+                </div>
+                <p class="text-[11px] text-slate-600 text-justify">O locatário declara receber a motocicleta em perfeitas condições, comprometendo-se a zelar pela conservação, respeitar as leis de trânsito, arcar com infrações e realizar as trocas de óleo no prazo estipulado.</p>
                 <div class="pt-8 grid grid-cols-2 gap-8 text-center">
                     <div class="border-t border-slate-800 pt-1">MGB Locação (Locadora)</div>
                     <div class="border-t border-slate-800 pt-1">${esc(c.client)} (Locatário)</div>
-                </div>
-            `;
+                </div>`;
             openModal('receipt-modal');
         }
-
-        function exportBackup() {
-            const dataStr = JSON.stringify(state, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `mgb-locacao-backup-${todayISO()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
+        function whatsappCobranca(contractId) {
+            const c = state.contracts.find(i => i.id === contractId); if (!c) return;
+            if (!c.phone) { alert('Locatário sem WhatsApp cadastrado.'); return; }
+            const pixKey = prompt('Chave Pix para incluir (ou deixe em branco):', '') || '';
+            const st = dueStatus(c);
+            const msg = [`Olá ${c.client}, tudo bem? 😊`, ``, `Lembrete do aluguel da moto ${c.plate}:`, `• Plano: ${c.period}`, `• Valor: ${formatBRL(c.value)}`, `• Vencimento: ${formatDateBR(st.next)}`, ``, pixKey ? `Chave Pix: ${pixKey}` : `(Informe a chave Pix)`, ``, `Obrigado!`].join('\n');
+            window.open(`https://wa.me/55${c.phone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
+        /* ==========================================================================
+           BACKUP
+           ========================================================================== */
+        async function exportBackup() {
+            try {
+                const dataStr = JSON.stringify(state, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = `mgb-locacao-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+                const csvRows = ['TIPO;ID;DATA;DESCRICAO;PLACA;CLIENTE;CATEGORIA;STATUS;VALOR'];
+                for (const v of state.vehicles) csvRows.push(`VEICULO;${v.id};;${v.model} (${v.year});${v.plate};;;${v.status};${(v.rate||0).toFixed(2)}`);
+                for (const c of state.contracts) csvRows.push(`CONTRATO;${c.id};${c.startDate};${c.period};${c.plate};${c.client};;${c.status};${(c.value||0).toFixed(2)}`);
+                for (const t of state.transactions) csvRows.push(`TRANSACAO;${t.id};${t.date};${t.desc};${t.plate || ''};;;${t.type};${(t.value||0).toFixed(2)}`);
+                for (const m of state.maintenance) csvRows.push(`MANUTENCAO;${m.id};${m.date};${m.desc};${m.plate || ''};;${m.category};;${(m.value||0).toFixed(2)}`);
+                const csvStr = '\ufeff' + csvRows.join('\n');
+                const csvBlob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+                const csvUrl = URL.createObjectURL(csvBlob);
+                const a2 = document.createElement('a'); a2.href = csvUrl; a2.download = `mgb-locacao-planilha-${todayISO()}.csv`;
+                setTimeout(() => { a2.click(); URL.revokeObjectURL(csvUrl); }, 300);
+                await dbSetSetting('lastBackup', todayISO());
+                appSettings.lastBackup = todayISO();
+                updateBackupAlert();
+            } catch (err) { alert('Erro no backup: ' + err.message); }
+        }
         async function importBackup(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+            const file = e.target.files[0]; if (!file) return;
             try {
                 const text = await file.text();
                 const imported = JSON.parse(text);
                 if (!imported.vehicles || !imported.contracts) throw new Error('Arquivo inválido');
-
-                for (const storeName of ['vehicles', 'contracts', 'transactions', 'maintenance']) {
-                    for (const item of (imported[storeName] || [])) {
-                        await dbPut(storeName, item);
-                    }
-                }
-                alert('Backup restaurado com sucesso no banco de dados!');
-                await loadAllFromDB();
-            } catch (err) {
-                alert('Erro ao importar backup: arquivo JSON inválido.');
-            }
+                for (const storeName of ['vehicles','contracts','transactions','maintenance']) for (const item of (imported[storeName] || [])) await dbPut(storeName, item);
+                alert('Backup restaurado com sucesso!');
+                await loadAllFromDB(); render();
+            } catch (err) { alert('Erro ao importar: ' + err.message); }
             e.target.value = '';
+        }
+        function updateBackupAlert() {
+            const alertEl = document.getElementById('backup-alert'); if (!alertEl) return;
+            const textEl = document.getElementById('backup-alert-text');
+            if (!appSettings.lastBackup) { alertEl.classList.remove('hidden'); textEl.innerText = 'Nenhum backup realizado ainda.'; return; }
+            const days = daysDiff(appSettings.lastBackup, todayISO());
+            if (days >= 7) { alertEl.classList.remove('hidden'); textEl.innerText = `Faz ${days} dia(s) desde o último backup.`; }
+            else alertEl.classList.add('hidden');
         }
 
         /* ==========================================================================
-           RENDERIZAÇÃO DA INTERFACE
+           RENDER
            ========================================================================== */
         function render() {
+            if (!document.getElementById('app-root') || document.getElementById('app-root').classList.contains('hidden')) return;
             const totalV = state.vehicles.length;
             const rentedV = state.vehicles.filter(v => v.status === 'Alugada').length;
             const idleV = state.vehicles.filter(v => v.status === 'Parada').length;
             const maintV = state.vehicles.filter(v => v.status === 'Manutencao').length;
             const occupancy = totalV > 0 ? Math.round((rentedV / totalV) * 100) : 0;
-
-            // Estimativa mensal considerando periodicidade dos contratos ativos
             const activeContracts = state.contracts.filter(c => c.status === 'Ativo');
-            const monthlyRevenue = activeContracts.reduce((acc, c) => {
-                const mult = c.period === 'Semanal' ? 4.33 : (c.period === 'Quinzenal' ? 2 : 1);
-                return acc + (c.value * mult);
-            }, 0);
-
-            const totalIn = state.transactions.filter(t => t.type === 'Entrada').reduce((acc, t) => acc + t.value, 0);
-            const maintOut = state.maintenance.reduce((acc, m) => acc + m.value, 0);
-            const transOut = state.transactions.filter(t => t.type === 'Saida').reduce((acc, t) => acc + t.value, 0);
+            const monthlyRevenue = activeContracts.reduce((acc, c) => { const mult = c.period === 'Semanal' ? 4.33 : (c.period === 'Quinzenal' ? 2 : 1); return acc + (c.value * mult); }, 0);
+            const totalIn = state.transactions.filter(t => t.type === 'Entrada').reduce((a, t) => a + t.value, 0);
+            const maintOut = state.maintenance.reduce((a, m) => a + m.value, 0);
+            const transOut = state.transactions.filter(t => t.type === 'Saida').reduce((a, t) => a + t.value, 0);
             const totalOut = transOut + maintOut;
             const netProfit = totalIn - totalOut;
 
-            // Atualiza contadores
             document.getElementById('db-record-count').innerText = `${totalV + state.contracts.length + state.transactions.length + state.maintenance.length} reg.`;
             document.getElementById('stat-total-vehicles').innerText = totalV;
             document.getElementById('stat-occupancy').innerText = `${occupancy}% de ocupação`;
@@ -1146,145 +1406,106 @@
             document.getElementById('stat-idle-vehicles').innerText = idleV;
             document.getElementById('stat-maint-vehicles').innerText = `(${maintV} oficina)`;
             document.getElementById('stat-monthly-revenue').innerText = formatBRL(monthlyRevenue);
-
             document.getElementById('dash-total-in').innerText = formatBRL(totalIn);
             document.getElementById('dash-total-out').innerText = formatBRL(totalOut);
-            document.getElementById('dash-net-profit').innerText = formatBRL(netProfit);
-            document.getElementById('dash-net-profit').className = `text-2xl font-bold mt-2 ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            const netEl = document.getElementById('dash-net-profit');
+            netEl.innerText = formatBRL(netProfit);
+            netEl.className = `text-2xl font-bold mt-2 ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // Alertas de óleo no Dashboard
             const oilAlerts = state.vehicles.filter(v => (v.nextOilKm - v.km) <= 250);
-            const oilContainer = document.getElementById('dash-oil-alerts');
-            oilContainer.innerHTML = oilAlerts.length ? oilAlerts.map(v => {
+            document.getElementById('dash-oil-alerts').innerHTML = oilAlerts.length ? oilAlerts.map(v => {
                 const diff = v.nextOilKm - v.km;
-                return `
-                    <div class="flex items-center justify-between bg-darkBg border border-amber-500/30 p-3 rounded-xl">
-                        <div>
-                            <p class="font-bold text-slate-200 text-xs">${esc(v.model)} <span class="text-copper font-mono">(${esc(v.plate)})</span></p>
-                            <p class="text-[11px] text-amber-400">${diff <= 0 ? `Vencida há ${Math.abs(diff)} km!` : `Faltam ${diff} km para troca`}</p>
-                        </div>
-                        <button onclick="updateVehicleKm(${v.id})" class="text-[11px] bg-amber-500/15 text-amber-300 px-2.5 py-1.5 rounded-lg font-semibold">Atualizar KM</button>
-                    </div>
-                `;
-            }).join('') : '<p class="text-slate-500 text-xs">Todas as motos estão com a troca de óleo em dia.</p>';
+                return `<div class="flex items-center justify-between bg-darkBg border border-amber-500/30 p-3 rounded-xl">
+                    <div><p class="font-bold text-slate-200 text-xs">${esc(v.model)} <span class="text-copper font-mono">(${esc(v.plate)})</span></p><p class="text-[11px] text-amber-400">${diff <= 0 ? `Vencida há ${Math.abs(diff)} km!` : `Faltam ${diff} km`}</p></div>
+                    <button onclick="updateVehicleKm(${v.id})" class="text-[11px] bg-amber-500/15 text-amber-300 px-2.5 py-1.5 rounded-lg font-semibold">Atualizar KM</button>
+                </div>`;
+            }).join('') : '<p class="text-slate-500 text-xs">Tudo em dia.</p>';
 
-            // Contratos ativos no Dashboard
-            const dashContracts = document.getElementById('dash-active-contracts');
-            dashContracts.innerHTML = activeContracts.length ? activeContracts.map(c => `
-                <div class="flex items-center justify-between bg-darkBg border border-darkBorder p-3 rounded-xl">
-                    <div>
-                        <p class="font-bold text-slate-200 text-xs">${esc(c.client)} <span class="text-slate-400 font-mono">• ${esc(c.plate)}</span></p>
+            document.getElementById('dash-active-contracts').innerHTML = activeContracts.length ? activeContracts.map(c => {
+                const st = dueStatus(c);
+                return `<div class="flex items-center justify-between bg-darkBg border border-darkBorder p-3 rounded-xl">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-200 text-xs truncate">${esc(c.client)} <span class="text-slate-400 font-mono">• ${esc(c.plate)}</span></p>
                         <p class="text-[11px] text-copper font-semibold">${esc(c.period)}: ${formatBRL(c.value)}</p>
+                        <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${st.cls}">${st.label}${st.next ? ` — ${formatDateBR(st.next)}` : ''}</span>
                     </div>
-                    <button onclick="receivePayment(${c.id})" class="text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-semibold transition">
-                        + Receber
-                    </button>
-                </div>
-            `).join('') : '<p class="text-slate-500 text-xs">Nenhum contrato ativo no momento.</p>';
+                    <button onclick="receivePayment(${c.id})" class="text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ml-2">+ Receber</button>
+                </div>`;
+            }).join('') : '<p class="text-slate-500 text-xs">Nenhum contrato ativo.</p>';
 
-            // Tabela de Frota
+            const docAlerts = [];
+            for (const v of state.vehicles) {
+                for (const ck of [{label:'IPVA', date:v.dueIpva}, {label:'Licenciamento', date:v.dueLicen}, {label:'Seguro', date:v.dueSeguro}]) {
+                    if (!ck.date) continue;
+                    const days = daysDiff(ck.date);
+                    if (days >= 0 && days <= 30) docAlerts.push({ plate: v.plate, model: v.model, label: ck.label, date: ck.date, days });
+                }
+            }
+            const docEl = document.getElementById('dash-doc-alerts');
+            docEl.innerHTML = docAlerts.length ? docAlerts.map(a => `
+                <div class="flex items-center justify-between bg-darkBg border border-amber-500/30 p-3 rounded-xl">
+                    <div><p class="text-xs font-bold text-slate-200">${esc(a.label)} • ${esc(a.model)} <span class="text-copper font-mono">(${esc(a.plate)})</span></p><p class="text-[11px] text-amber-400">Vence em ${formatDateBR(a.date)} (${a.days === 0 ? 'HOJE' : `${a.days} dia(s)`})</p></div>
+                </div>`).join('') : '<p class="text-slate-500 text-xs">Nenhum documento próximo do vencimento.</p>';
+
             const searchV = (document.getElementById('search-vehicle')?.value || '').toLowerCase();
-            const filteredVehicles = state.vehicles.filter(v =>
-                v.plate.toLowerCase().includes(searchV) || v.model.toLowerCase().includes(searchV)
-            );
-            const statusBadges = {
-                'Alugada': 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-                'Parada': 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-                'Manutencao': 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-            };
+            const filteredVehicles = state.vehicles.filter(v => v.plate.toLowerCase().includes(searchV) || v.model.toLowerCase().includes(searchV));
+            const statusBadges = { 'Alugada': 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20', 'Parada': 'bg-amber-500/10 text-amber-400 border border-amber-500/20', 'Manutencao': 'bg-rose-500/10 text-rose-400 border border-rose-500/20' };
             const statusLabels = { 'Alugada': 'Alugada', 'Parada': 'Disponível', 'Manutencao': 'Manutenção' };
 
             document.getElementById('vehicle-table-body').innerHTML = filteredVehicles.map(v => {
                 const oilDiff = (v.nextOilKm || 0) - (v.km || 0);
-                return `
-                <tr class="hover:bg-darkHover/60 transition">
+                const revenue = state.transactions.filter(t => t.plate === v.plate && t.type === 'Entrada').reduce((a, t) => a + t.value, 0);
+                const expense = state.maintenance.filter(m => m.plate === v.plate).reduce((a, m) => a + m.value, 0) + state.transactions.filter(t => t.plate === v.plate && t.type === 'Saida').reduce((a, t) => a + t.value, 0);
+                const profit = revenue - expense;
+                return `<tr class="hover:bg-darkHover/60 transition">
                     <td class="p-4 font-mono font-bold text-copper">${esc(v.plate)}</td>
-                    <td class="p-4">
-                        <div class="font-medium text-slate-200">${esc(v.model)}</div>
-                        <div class="text-[11px] text-slate-500">Ano ${esc(v.year)}</div>
-                    </td>
-                    <td class="p-4">
-                        <div class="text-xs font-semibold text-slate-200">${(v.km || 0).toLocaleString('pt-BR')} km</div>
-                        <div class="text-[11px] ${oilDiff <= 250 ? 'text-amber-400 font-semibold' : 'text-slate-500'}">
-                            Óleo: ${(v.nextOilKm || 0).toLocaleString('pt-BR')} km
-                        </div>
-                    </td>
+                    <td class="p-4"><div class="font-medium text-slate-200">${esc(v.model)}</div><div class="text-[11px] text-slate-500">Ano ${esc(v.year)}</div></td>
+                    <td class="p-4"><div class="text-xs font-semibold text-slate-200">${(v.km || 0).toLocaleString('pt-BR')} km</div><div class="text-[11px] ${oilDiff <= 250 ? 'text-amber-400 font-semibold' : 'text-slate-500'}">Óleo: ${(v.nextOilKm || 0).toLocaleString('pt-BR')} km</div></td>
                     <td class="p-4 text-xs font-semibold text-slate-300">${formatBRL(v.rate)}</td>
-                    <td class="p-4">
-                        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${statusBadges[v.status] || ''}">
-                            ${statusLabels[v.status] || v.status}
-                        </span>
-                    </td>
+                    <td class="p-4"><div class="text-[10px] text-emerald-400">Rec: ${formatBRL(revenue)}</div><div class="text-[10px] text-rose-400">Gas: ${formatBRL(expense)}</div><div class="text-[11px] font-bold ${profit >= 0 ? 'text-emerald-300' : 'text-rose-300'}">Lucro: ${formatBRL(profit)}</div></td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${statusBadges[v.status] || ''}">${statusLabels[v.status] || v.status}</span></td>
                     <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
-                        <button onclick="updateVehicleKm(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/40 text-slate-200 hover:bg-slate-700">KM</button>
-                        <button onclick="editVehicle(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper hover:bg-copper/25">Editar</button>
-                        <button onclick="deleteItem('vehicles', ${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">Excluir</button>
-                    </td>
-                </tr>
-            `}).join('');
+                        <button onclick="updateVehicleKm(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/40 text-slate-200">KM</button>
+                        <button onclick="editVehicle(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper">Editar</button>
+                        <button onclick="deleteItem('vehicles', ${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400">Excluir</button>
+                    </td></tr>`;
+            }).join('');
 
-            // Tabela de Contratos
             const filterC = document.getElementById('filter-contract-status')?.value || 'Ativo';
             const filteredContracts = state.contracts.filter(c => filterC === 'Todos' || c.status === filterC);
-            document.getElementById('contract-table-body').innerHTML = filteredContracts.map(c => `
-                <tr class="hover:bg-darkHover/60 transition">
-                    <td class="p-4">
-                        <div class="font-medium text-slate-200">${esc(c.client)}</div>
-                        <div class="text-[11px] text-slate-500">Doc: ${esc(c.doc)} ${c.phone ? `• ${esc(c.phone)}` : ''}</div>
-                    </td>
+            document.getElementById('contract-table-body').innerHTML = filteredContracts.map(c => {
+                const st = dueStatus(c);
+                return `<tr class="hover:bg-darkHover/60 transition">
+                    <td class="p-4"><div class="font-medium text-slate-200">${esc(c.client)}</div><div class="text-[11px] text-slate-500">Doc: ${esc(c.doc)}</div></td>
                     <td class="p-4 font-mono font-semibold text-slate-300">${esc(c.plate)}</td>
-                    <td class="p-4">
-                        <div class="text-copper font-bold">${formatBRL(c.value)}</div>
-                        <div class="text-[11px] text-slate-400">${esc(c.period)}</div>
-                    </td>
-                    <td class="p-4 text-xs text-slate-300">${formatBRL(c.deposit)}</td>
-                    <td class="p-4 text-xs text-slate-400">${formatDateBR(c.startDate)}</td>
-                    <td class="p-4">
-                        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${c.status === 'Ativo' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-slate-500/10 text-slate-400'}">
-                            ${esc(c.status)}
-                        </span>
-                    </td>
+                    <td class="p-4"><div class="text-copper font-bold">${formatBRL(c.value)}</div><div class="text-[11px] text-slate-400">${esc(c.period)}</div></td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${st.cls}">${st.label}</span>${st.next ? `<div class="text-[10px] text-slate-500 mt-1">${formatDateBR(st.next)}</div>` : ''}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${c.status === 'Ativo' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-slate-500/10 text-slate-400'}">${esc(c.status)}</span></td>
                     <td class="p-4 text-right space-x-1 whitespace-nowrap">
-                        ${c.status === 'Ativo' ? `<button onclick="receivePayment(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">Receber</button>` : ''}
-                        ${c.phone ? `<a href="https://wa.me/55${c.phone}?text=${encodeURIComponent(`Olá ${c.client}, referente à locação da moto ${c.plate} (${c.period}: ${formatBRL(c.value)}).`)}" target="_blank" class="inline-block text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-600/20 text-green-400">WhatsApp</a>` : ''}
+                        ${c.status === 'Ativo' ? `<button onclick="receivePayment(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">Receber</button>` : ''}
+                        ${c.status === 'Ativo' && c.phone ? `<button onclick="whatsappCobranca(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-600/20 text-green-400">WhatsApp</button>` : ''}
                         <button onclick="openReceipt(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-200">Contrato</button>
                         ${c.status === 'Ativo' ? `<button onclick="closeContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400">Encerrar</button>` : ''}
-                    </td>
-                </tr>
-            `).join('');
+                    </td></tr>`;
+            }).join('');
 
-            // Tabela Financeira
             const filterT = document.getElementById('filter-fin-type')?.value || 'Todas';
-            const sortedTrans = [...state.transactions]
-                .filter(t => filterT === 'Todas' || t.type === filterT)
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
+            const sortedTrans = [...state.transactions].filter(t => filterT === 'Todas' || t.type === filterT).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             document.getElementById('transaction-table-body').innerHTML = sortedTrans.map(t => `
                 <tr class="hover:bg-darkHover/60 transition">
                     <td class="p-4 text-xs text-slate-400">${formatDateBR(t.date)}</td>
                     <td class="p-4 font-medium text-slate-200">${esc(t.desc)}</td>
-                    <td class="p-4">
-                        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${t.type === 'Entrada' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
-                            ${esc(t.type)}
-                        </span>
-                    </td>
+                    <td class="p-4"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${t.type === 'Entrada' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">${esc(t.type)}</span></td>
                     <td class="p-4 font-mono text-xs text-slate-400">${esc(t.plate)}</td>
-                    <td class="p-4 font-bold ${t.type === 'Entrada' ? 'text-emerald-400' : 'text-rose-400'}">
-                        ${t.type === 'Entrada' ? '+' : '-'} ${formatBRL(t.value)}
-                    </td>
-                    <td class="p-4 text-right">
-                        <button onclick="deleteItem('transactions', ${t.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10">Excluir</button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td class="p-4 font-bold ${t.type === 'Entrada' ? 'text-emerald-400' : 'text-rose-400'}">${t.type === 'Entrada' ? '+' : '-'} ${formatBRL(t.value)}</td>
+                    <td class="p-4 text-right"><button onclick="deleteItem('transactions', ${t.id})" class="text-rose-400 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10">Excluir</button></td>
+                </tr>`).join('');
 
-            // Resumo e Tabela de Manutenção
             const catMap = { 'IPVA': 'maint-ipva', 'Seguro': 'maint-seguro', 'Licenciamento': 'maint-licenciamento', 'Manutenção': 'maint-manutencao', 'Outros': 'maint-outros' };
             Object.entries(catMap).forEach(([cat, elId]) => {
-                const sum = state.maintenance.filter(m => m.category === cat).reduce((acc, m) => acc + m.value, 0);
+                const sum = state.maintenance.filter(m => m.category === cat).reduce((a, m) => a + m.value, 0);
                 document.getElementById(elId).innerText = formatBRL(sum);
             });
-
             const sortedMaint = [...state.maintenance].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             document.getElementById('maintenance-table-body').innerHTML = sortedMaint.map(m => `
                 <tr class="hover:bg-darkHover/60 transition">
@@ -1293,15 +1514,27 @@
                     <td class="p-4 font-mono text-xs text-slate-400">${esc(m.plate)}</td>
                     <td class="p-4 text-xs text-slate-400">${formatDateBR(m.date)}</td>
                     <td class="p-4 font-bold text-rose-400">- ${formatBRL(m.value)}</td>
-                    <td class="p-4 text-right">
-                        <button onclick="deleteItem('maintenance', ${m.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10">Excluir</button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td class="p-4 text-right"><button onclick="deleteItem('maintenance', ${m.id})" class="text-rose-400 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10">Excluir</button></td>
+                </tr>`).join('');
+
+            updateBackupAlert();
         }
 
-        // Inicializa o banco de dados ao carregar
-        initDB();
+        /* ==========================================================================
+           BOOT
+           ========================================================================== */
+        (async function boot() {
+            showLockScreen();
+            try {
+                await initDB();
+                console.log('[BOOT] DB OK. PIN salvo:', appSettings.pin);
+                dbReady = true;
+            } catch (err) {
+                console.error('[BOOT] Erro crítico:', err);
+                dbError = err.message || 'Erro desconhecido ao abrir IndexedDB.';
+            }
+            showLockScreen();
+        })();
     </script>
 </body>
 </html>
