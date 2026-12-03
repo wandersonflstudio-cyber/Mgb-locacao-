@@ -216,7 +216,7 @@
 
                     <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[720px]">
+                            <table class="w-full text-left border-collapse min-w-[820px]">
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Placa</th>
@@ -255,7 +255,7 @@
 
                     <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[820px]">
+                            <table class="w-full text-left border-collapse min-w-[900px]">
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Locatário / Doc</th>
@@ -348,7 +348,7 @@
 
                     <div class="bg-darkCard border border-darkBorder rounded-2xl overflow-hidden shadow-xl">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[700px]">
+                            <table class="w-full text-left border-collapse min-w-[820px]">
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Categoria</th>
@@ -458,11 +458,12 @@
         </div>
     </div>
 
-    <!-- MODAL: Novo Contrato -->
+    <!-- MODAL: Novo / Editar Contrato -->
     <div id="contract-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
         <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl my-auto">
-            <h3 class="text-lg font-bold text-slate-100">Novo Contrato de Locação</h3>
+            <h3 id="contract-modal-title" class="text-lg font-bold text-slate-100">Novo Contrato de Locação</h3>
             <form id="contract-form" onsubmit="saveContract(event)" class="space-y-4">
+                <input type="hidden" id="c-id">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Nome Completo do Locatário *</label>
                     <input type="text" id="c-client" required placeholder="Ex: Carlos Eduardo Silva" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
@@ -478,7 +479,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Moto Disponível *</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Moto *</label>
                     <select id="c-vehicle" onchange="autoFillContractRate()" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper"></select>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -505,13 +506,13 @@
                         <input type="date" id="c-start-date" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
-                <div class="flex items-center space-x-2 pt-1">
+                <div id="c-launch-first-wrapper" class="flex items-center space-x-2 pt-1">
                     <input type="checkbox" id="c-launch-first" checked class="accent-copper w-4 h-4">
                     <label for="c-launch-first" class="text-xs text-slate-300">Lançar 1ª parcela automaticamente no Caixa</label>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
                     <button type="button" onclick="closeModal('contract-modal')" class="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
-                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Criar Contrato</button>
+                    <button type="submit" id="contract-submit-btn" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Criar Contrato</button>
                 </div>
             </form>
         </div>
@@ -557,11 +558,12 @@
         </div>
     </div>
 
-    <!-- MODAL: Manutenção / Documentação -->
-    <div id="maintenance-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl">
-            <h3 class="text-lg font-bold text-slate-100">Registrar Manutenção / Documento</h3>
+    <!-- MODAL: Manutenção / Documentação (Novo / Editar) -->
+    <div id="maintenance-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl my-auto">
+            <h3 id="maintenance-modal-title" class="text-lg font-bold text-slate-100">Registrar Manutenção / Documento</h3>
             <form id="maintenance-form" onsubmit="saveMaintenance(event)" class="space-y-4">
+                <input type="hidden" id="m-id">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Categoria</label>
@@ -593,7 +595,6 @@
                     </div>
                 </div>
 
-                <!-- Seção condicional de troca de óleo -->
                 <div class="bg-darkBg/60 border border-copper/20 rounded-xl p-3 space-y-3">
                     <div class="flex items-center space-x-2">
                         <input type="checkbox" id="m-reset-oil" onchange="toggleOilFields()" class="accent-copper w-4 h-4">
@@ -624,9 +625,47 @@
 
                 <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
                     <button type="button" onclick="closeModal('maintenance-modal')" class="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
-                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Gasto</button>
+                    <button type="submit" id="maintenance-submit-btn" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Gasto</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Histórico de Manutenção por Veículo -->
+    <div id="history-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-darkCard border border-darkBorder w-full max-w-2xl rounded-2xl p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex justify-between items-center border-b border-darkBorder pb-3">
+                <div>
+                    <h3 id="history-title" class="text-base font-bold text-slate-100">Histórico de Manutenção</h3>
+                    <p id="history-subtitle" class="text-[11px] text-slate-400 mt-0.5">—</p>
+                </div>
+                <button onclick="closeModal('history-modal')" class="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-darkBg border border-darkBorder p-3 rounded-xl">
+                    <p class="text-[10px] text-slate-500 uppercase">Registros</p>
+                    <p id="hist-count" class="text-lg font-bold text-slate-100">0</p>
+                </div>
+                <div class="bg-darkBg border border-darkBorder p-3 rounded-xl">
+                    <p class="text-[10px] text-slate-500 uppercase">Total Gasto</p>
+                    <p id="hist-total" class="text-lg font-bold text-rose-400">R$ 0,00</p>
+                </div>
+                <div class="bg-darkBg border border-darkBorder p-3 rounded-xl">
+                    <p class="text-[10px] text-slate-500 uppercase">Última</p>
+                    <p id="hist-last" class="text-xs font-bold text-slate-200 mt-1">—</p>
+                </div>
+                <div class="bg-darkBg border border-darkBorder p-3 rounded-xl">
+                    <p class="text-[10px] text-slate-500 uppercase">KM Atual</p>
+                    <p id="hist-km" class="text-lg font-bold text-copper">0</p>
+                </div>
+            </div>
+
+            <div id="history-body" class="space-y-2 max-h-[45vh] overflow-y-auto pr-1"></div>
+
+            <div class="flex justify-end pt-3 border-t border-darkBorder">
+                <button onclick="closeModal('history-modal')" class="px-4 py-2 text-xs text-slate-400">Fechar</button>
+            </div>
         </div>
     </div>
 
@@ -661,27 +700,13 @@
             maintenance: []
         };
 
-        // Sugestões de intervalo de troca de óleo por modelo (fabricante)
         const OIL_INTERVAL_SUGGESTIONS = {
-            'honda cg': 1000,
-            'honda cg 160': 1000,
-            'honda cg 125': 1000,
-            'honda cg 150': 1000,
-            'honda fan': 1000,
-            'honda biz': 1000,
-            'honda pop': 1000,
-            'honda pcx': 3000,
-            'honda xre': 3000,
-            'honda cb 250': 3000,
-            'honda cb 300': 3000,
-            'yamaha fazer': 3000,
-            'yamaha factor': 1000,
-            'yamaha xtz': 3000,
-            'yamaha crosser': 3000,
-            'yamaha mt': 3000,
-            'yamaha ybr': 1000,
-            'suzuki yes': 1000,
-            'suzuki intruder': 3000
+            'honda cg': 1000, 'honda cg 160': 1000, 'honda cg 125': 1000, 'honda cg 150': 1000,
+            'honda fan': 1000, 'honda biz': 1000, 'honda pop': 1000,
+            'honda pcx': 3000, 'honda xre': 3000, 'honda cb 250': 3000, 'honda cb 300': 3000,
+            'yamaha fazer': 3000, 'yamaha factor': 1000, 'yamaha xtz': 3000,
+            'yamaha crosser': 3000, 'yamaha mt': 3000, 'yamaha ybr': 1000,
+            'suzuki yes': 1000, 'suzuki intruder': 3000
         };
 
         function suggestOilInterval(model) {
@@ -689,13 +714,12 @@
             for (const key of Object.keys(OIL_INTERVAL_SUGGESTIONS)) {
                 if (m.includes(key)) return OIL_INTERVAL_SUGGESTIONS[key];
             }
-            return 1000; // padrão conservador
+            return 1000;
         }
 
         function initDB() {
             return new Promise((resolve, reject) => {
                 const request = indexedDB.open(DB_NAME, DB_VERSION);
-
                 request.onupgradeneeded = (e) => {
                     const database = e.target.result;
                     ['vehicles', 'contracts', 'transactions', 'maintenance'].forEach(storeName => {
@@ -704,17 +728,12 @@
                         }
                     });
                 };
-
                 request.onsuccess = async (e) => {
                     db = e.target.result;
                     await loadAllFromDB();
                     resolve();
                 };
-
-                request.onerror = (e) => {
-                    console.error('Erro IndexedDB:', e);
-                    reject(e);
-                };
+                request.onerror = (e) => { console.error('Erro IndexedDB:', e); reject(e); };
             });
         }
 
@@ -751,14 +770,11 @@
             state.transactions = await dbGetAll('transactions');
             state.maintenance = await dbGetAll('maintenance');
 
-            // Migração do localStorage antigo
             if (state.vehicles.length === 0 && state.contracts.length === 0) {
                 const legacy = JSON.parse(localStorage.getItem('mgb_locacao_v4_state'));
                 if (legacy) {
                     for (const v of (legacy.vehicles || [])) {
-                        await dbPut('vehicles', {
-                            km: 0, nextOilKm: 1000, rate: 350, oilInterval: 1000, lastOilDate: null, ...v
-                        });
+                        await dbPut('vehicles', { km: 0, nextOilKm: 1000, rate: 350, oilInterval: 1000, lastOilDate: null, ...v });
                     }
                     for (const c of (legacy.contracts || [])) {
                         await dbPut('contracts', { doc: '-', phone: '', period: 'Semanal', deposit: 0, startDate: todayISO(), ...c });
@@ -777,20 +793,12 @@
                 }
             }
 
-            // Garante campos novos em veículos já existentes
             let changed = false;
             for (const v of state.vehicles) {
-                if (v.oilInterval === undefined) {
-                    v.oilInterval = suggestOilInterval(v.model);
-                    changed = true;
-                }
-                if (v.lastOilDate === undefined) {
-                    v.lastOilDate = null;
-                    changed = true;
-                }
+                if (v.oilInterval === undefined) { v.oilInterval = suggestOilInterval(v.model); changed = true; }
+                if (v.lastOilDate === undefined) { v.lastOilDate = null; changed = true; }
                 if (v.nextOilKm === undefined || v.nextOilKm === null) {
-                    v.nextOilKm = (v.km || 0) + v.oilInterval;
-                    changed = true;
+                    v.nextOilKm = (v.km || 0) + v.oilInterval; changed = true;
                 }
             }
             if (changed) {
@@ -818,20 +826,13 @@
         /* ==========================================================================
            UTILITÁRIOS
            ========================================================================== */
-        function todayISO() {
-            return new Date().toISOString().split('T')[0];
-        }
-
-        function formatBRL(val) {
-            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
+        function todayISO() { return new Date().toISOString().split('T')[0]; }
+        function formatBRL(val) { return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
         function formatDateBR(iso) {
             if (!iso) return '-';
             const parts = iso.split('-');
             return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
         }
-
         function esc(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -844,19 +845,14 @@
         function switchTab(tabId) {
             ['dashboard', 'vehicles', 'contracts', 'financial', 'maintenance'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
-                
                 const dBtn = document.getElementById(`desk-nav-${t}`);
                 if (dBtn) dBtn.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkHover hover:text-slate-200 transition";
-                
                 const mBtn = document.getElementById(`mob-nav-${t}`);
                 if (mBtn) mBtn.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-slate-400";
             });
-
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            
             const activeDesk = document.getElementById(`desk-nav-${tabId}`);
             if (activeDesk) activeDesk.className = "desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium bg-copper/15 text-copper border border-copper/30 transition";
-            
             const activeMob = document.getElementById(`mob-nav-${tabId}`);
             if (activeMob) activeMob.className = "mob-nav flex flex-col items-center justify-center flex-1 py-1 text-copper font-semibold";
 
@@ -883,19 +879,24 @@
                 document.getElementById('v-next-oil').value = 1000;
                 document.getElementById('v-oil-interval').value = 1000;
             }
-            if (modalId === 'contract-modal') {
+            if (modalId === 'contract-modal' && !document.getElementById('c-id').value) {
                 populateVehicleSelect('c-vehicle', 'Parada', false);
                 document.getElementById('c-start-date').value = todayISO();
+                document.getElementById('c-launch-first-wrapper').classList.remove('hidden');
+                document.getElementById('contract-modal-title').innerText = 'Novo Contrato de Locação';
+                document.getElementById('contract-submit-btn').innerText = 'Criar Contrato';
                 autoFillContractRate();
             }
             if (modalId === 'transaction-modal') {
                 populateVehicleSelect('t-vehicle', 'Todas', true);
                 document.getElementById('t-date').value = todayISO();
             }
-            if (modalId === 'maintenance-modal') {
+            if (modalId === 'maintenance-modal' && !document.getElementById('m-id').value) {
                 populateVehicleSelect('m-vehicle', 'Todas', true);
                 document.getElementById('m-date').value = todayISO();
                 document.getElementById('m-reset-oil').checked = false;
+                document.getElementById('maintenance-modal-title').innerText = 'Registrar Manutenção / Documento';
+                document.getElementById('maintenance-submit-btn').innerText = 'Salvar Gasto';
                 toggleOilFields();
                 updateOilIntervalHint();
             }
@@ -909,18 +910,24 @@
                 document.getElementById('v-id').value = '';
                 document.getElementById('vehicle-form').reset();
             }
+            if (modalId === 'contract-modal') {
+                document.getElementById('c-id').value = '';
+                document.getElementById('contract-form').reset();
+            }
+            if (modalId === 'maintenance-modal') {
+                document.getElementById('m-id').value = '';
+                document.getElementById('maintenance-form').reset();
+                document.getElementById('m-reset-oil').checked = false;
+                toggleOilFields();
+            }
         }
 
         function populateVehicleSelect(elementId, filterStatus, includeAll = false) {
             const select = document.getElementById(elementId);
             select.innerHTML = '';
-            if (includeAll) {
-                select.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
-            }
+            if (includeAll) select.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
             let list = state.vehicles;
-            if (filterStatus !== 'Todas') {
-                list = state.vehicles.filter(v => v.status === filterStatus);
-            }
+            if (filterStatus !== 'Todas') list = state.vehicles.filter(v => v.status === filterStatus);
             if (list.length === 0 && !includeAll) {
                 select.innerHTML = '<option value="">Nenhuma moto disponível na garagem</option>';
                 return;
@@ -933,20 +940,17 @@
         function autoFillContractRate() {
             const plate = document.getElementById('c-vehicle').value;
             const v = state.vehicles.find(item => item.plate === plate);
-            if (v && v.rate) {
-                document.getElementById('c-value').value = v.rate;
-            }
+            if (v && v.rate) document.getElementById('c-value').value = v.rate;
         }
 
         /* ==========================================================================
-           NOVO: TROCA DE ÓLEO INTELIGENTE
+           TROCA DE ÓLEO INTELIGENTE
            ========================================================================== */
         function toggleOilFields() {
             const checked = document.getElementById('m-reset-oil').checked;
             const fields = document.getElementById('oil-fields');
             if (checked) {
                 fields.classList.remove('hidden');
-                // Preenche KM atual da moto selecionada
                 const plate = document.getElementById('m-vehicle').value;
                 const v = state.vehicles.find(item => item.plate === plate);
                 if (v) {
@@ -982,7 +986,6 @@
             const interval = parseInt(document.getElementById('m-oil-interval').value) || 1000;
             const nextKm = currentKm + interval;
             document.getElementById('m-oil-preview').innerText = `${nextKm.toLocaleString('pt-BR')} km`;
-            
             const plate = document.getElementById('m-vehicle').value;
             const v = state.vehicles.find(item => item.plate === plate);
             if (v) {
@@ -995,7 +998,6 @@
             }
         }
 
-        // Listeners para atualizar preview
         document.addEventListener('DOMContentLoaded', () => {
             ['m-oil-current-km', 'm-oil-interval'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1004,7 +1006,7 @@
         });
 
         /* ==========================================================================
-           OPERAÇÕES CRUD
+           CRUD VEÍCULOS
            ========================================================================== */
         async function saveVehicle(e) {
             e.preventDefault();
@@ -1028,7 +1030,6 @@
                 id: idVal ? Number(idVal) : Date.now(),
                 plate, model, year, km, oilInterval, nextOilKm, lastOilDate, rate, status
             };
-
             await dbPut('vehicles', vehicle);
             closeModal('vehicle-modal');
             await loadAllFromDB();
@@ -1062,8 +1063,13 @@
             }
         }
 
+        /* ==========================================================================
+           CRUD CONTRATOS (com EDIÇÃO)
+           ========================================================================== */
         async function saveContract(e) {
             e.preventDefault();
+            const idVal = document.getElementById('c-id').value;
+            const isEdit = !!idVal;
             const client = document.getElementById('c-client').value.trim();
             const doc = document.getElementById('c-doc').value.trim();
             const phone = document.getElementById('c-phone').value.replace(/\D/g, '');
@@ -1076,33 +1082,80 @@
 
             if (!plate) return alert('Selecione uma moto disponível!');
 
-            const v = state.vehicles.find(item => item.plate === plate);
-            if (v) {
-                v.status = 'Alugada';
-                await dbPut('vehicles', v);
+            if (isEdit) {
+                const existing = state.contracts.find(c => c.id === Number(idVal));
+                if (!existing) return;
+
+                // Se trocou a moto, libera a antiga e ocupa a nova
+                if (existing.plate !== plate) {
+                    const oldV = state.vehicles.find(v => v.plate === existing.plate);
+                    if (oldV) { oldV.status = 'Parada'; await dbPut('vehicles', oldV); }
+
+                    const newV = state.vehicles.find(v => v.plate === plate);
+                    if (newV) { newV.status = existing.status === 'Ativo' ? 'Alugada' : newV.status; await dbPut('vehicles', newV); }
+                }
+
+                existing.client = client;
+                existing.doc = doc;
+                existing.phone = phone;
+                existing.plate = plate;
+                existing.period = period;
+                existing.value = value;
+                existing.deposit = deposit;
+                existing.startDate = startDate;
+                await dbPut('contracts', existing);
+            } else {
+                const v = state.vehicles.find(item => item.plate === plate);
+                if (v) { v.status = 'Alugada'; await dbPut('vehicles', v); }
+
+                const contract = {
+                    id: Date.now(),
+                    client, doc, phone, plate, period, value, deposit, startDate,
+                    status: 'Ativo'
+                };
+                await dbPut('contracts', contract);
+
+                if (launchFirst) {
+                    await dbPut('transactions', {
+                        id: Date.now() + 1,
+                        date: startDate,
+                        desc: `Aluguel (${period}) - ${client}`,
+                        type: 'Entrada',
+                        plate,
+                        value
+                    });
+                }
             }
 
-            const contract = {
-                id: Date.now(),
-                client, doc, phone, plate, period, value, deposit, startDate,
-                status: 'Ativo'
-            };
-            await dbPut('contracts', contract);
-
-            if (launchFirst) {
-                await dbPut('transactions', {
-                    id: Date.now() + 1,
-                    date: startDate,
-                    desc: `Aluguel (${period}) - ${client}`,
-                    type: 'Entrada',
-                    plate,
-                    value
-                });
-            }
-
-            document.getElementById('contract-form').reset();
             closeModal('contract-modal');
             await loadAllFromDB();
+        }
+
+        function editContract(id) {
+            const c = state.contracts.find(item => item.id === id);
+            if (!c) return;
+
+            // Preenche o select de motos: disponíveis + a moto atual do contrato
+            const select = document.getElementById('c-vehicle');
+            select.innerHTML = '';
+            const available = state.vehicles.filter(v => v.status === 'Parada' || v.plate === c.plate);
+            available.forEach(v => {
+                select.innerHTML += `<option value="${esc(v.plate)}">${esc(v.model)} (${esc(v.plate)})</option>`;
+            });
+
+            document.getElementById('c-id').value = c.id;
+            document.getElementById('c-client').value = c.client;
+            document.getElementById('c-doc').value = c.doc;
+            document.getElementById('c-phone').value = c.phone || '';
+            document.getElementById('c-vehicle').value = c.plate;
+            document.getElementById('c-period').value = c.period;
+            document.getElementById('c-value').value = c.value;
+            document.getElementById('c-deposit').value = c.deposit || 0;
+            document.getElementById('c-start-date').value = c.startDate;
+            document.getElementById('c-launch-first-wrapper').classList.add('hidden');
+            document.getElementById('contract-modal-title').innerText = `Editar Contrato — ${c.client}`;
+            document.getElementById('contract-submit-btn').innerText = 'Salvar Alterações';
+            openModal('contract-modal');
         }
 
         async function receivePayment(contractId) {
@@ -1131,13 +1184,27 @@
             await dbPut('contracts', c);
 
             const v = state.vehicles.find(item => item.plate === c.plate);
-            if (v) {
-                v.status = 'Parada';
-                await dbPut('vehicles', v);
-            }
+            if (v) { v.status = 'Parada'; await dbPut('vehicles', v); }
             await loadAllFromDB();
         }
 
+        async function deleteContract(id) {
+            const c = state.contracts.find(item => item.id === id);
+            if (!c) return;
+            if (c.status === 'Ativo') {
+                if (!confirm(`Este contrato está ATIVO. Excluir liberará a moto ${c.plate}. Continuar?`)) return;
+                const v = state.vehicles.find(item => item.plate === c.plate);
+                if (v) { v.status = 'Parada'; await dbPut('vehicles', v); }
+            } else {
+                if (!confirm('Deseja realmente excluir este contrato?')) return;
+            }
+            await dbDelete('contracts', id);
+            await loadAllFromDB();
+        }
+
+        /* ==========================================================================
+           CRUD TRANSAÇÕES
+           ========================================================================== */
         async function saveTransaction(e) {
             e.preventDefault();
             const desc = document.getElementById('t-desc').value.trim();
@@ -1152,8 +1219,13 @@
             await loadAllFromDB();
         }
 
+        /* ==========================================================================
+           CRUD MANUTENÇÃO (com EDIÇÃO)
+           ========================================================================== */
         async function saveMaintenance(e) {
             e.preventDefault();
+            const idVal = document.getElementById('m-id').value;
+            const isEdit = !!idVal;
             const category = document.getElementById('m-category').value;
             const desc = document.getElementById('m-desc').value.trim();
             const plate = document.getElementById('m-vehicle').value;
@@ -1161,14 +1233,24 @@
             const value = parseFloat(document.getElementById('m-value').value);
             const resetOil = document.getElementById('m-reset-oil').checked;
 
-            await dbPut('maintenance', { id: Date.now(), category, desc, plate, date, value });
+            if (isEdit) {
+                const existing = state.maintenance.find(m => m.id === Number(idVal));
+                if (!existing) return;
+                existing.category = category;
+                existing.desc = desc;
+                existing.plate = plate;
+                existing.date = date;
+                existing.value = value;
+                await dbPut('maintenance', existing);
+            } else {
+                await dbPut('maintenance', { id: Date.now(), category, desc, plate, date, value });
+            }
 
             if (resetOil && plate !== 'Nenhuma') {
                 const v = state.vehicles.find(item => item.plate === plate);
                 if (v) {
                     const currentKm = parseInt(document.getElementById('m-oil-current-km').value) || v.km || 0;
                     const interval = parseInt(document.getElementById('m-oil-interval').value) || v.oilInterval || 1000;
-
                     v.km = currentKm;
                     v.oilInterval = interval;
                     v.nextOilKm = currentKm + interval;
@@ -1177,11 +1259,27 @@
                 }
             }
 
-            document.getElementById('maintenance-form').reset();
-            document.getElementById('m-reset-oil').checked = false;
-            toggleOilFields();
             closeModal('maintenance-modal');
             await loadAllFromDB();
+        }
+
+        function editMaintenance(id) {
+            const m = state.maintenance.find(item => item.id === id);
+            if (!m) return;
+
+            populateVehicleSelect('m-vehicle', 'Todas', true);
+            document.getElementById('m-id').value = m.id;
+            document.getElementById('m-category').value = m.category;
+            document.getElementById('m-desc').value = m.desc;
+            document.getElementById('m-vehicle').value = m.plate;
+            document.getElementById('m-date').value = m.date;
+            document.getElementById('m-value').value = m.value;
+            document.getElementById('m-reset-oil').checked = false;
+            toggleOilFields();
+            updateOilIntervalHint();
+            document.getElementById('maintenance-modal-title').innerText = 'Editar Manutenção / Documento';
+            document.getElementById('maintenance-submit-btn').innerText = 'Salvar Alterações';
+            openModal('maintenance-modal');
         }
 
         async function deleteItem(storeName, id) {
@@ -1195,6 +1293,57 @@
             if (!confirm('Deseja realmente excluir este registro?')) return;
             await dbDelete(storeName, id);
             await loadAllFromDB();
+        }
+
+        /* ==========================================================================
+           HISTÓRICO DE MANUTENÇÃO POR VEÍCULO
+           ========================================================================== */
+        function openHistory(vehicleId) {
+            const v = state.vehicles.find(item => item.id === vehicleId);
+            if (!v) return;
+
+            const items = state.maintenance
+                .filter(m => m.plate === v.plate)
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const total = items.reduce((acc, m) => acc + (m.value || 0), 0);
+            const last = items[0] ? formatDateBR(items[0].date) : '—';
+
+            document.getElementById('history-title').innerText = `Histórico — ${v.model}`;
+            document.getElementById('history-subtitle').innerText = `Placa ${v.plate} • ${v.year} • ${(v.km || 0).toLocaleString('pt-BR')} km`;
+            document.getElementById('hist-count').innerText = items.length;
+            document.getElementById('hist-total').innerText = formatBRL(total);
+            document.getElementById('hist-last').innerText = last;
+            document.getElementById('hist-km').innerText = `${(v.km || 0).toLocaleString('pt-BR')}`;
+
+            const body = document.getElementById('history-body');
+            if (items.length === 0) {
+                body.innerHTML = '<p class="text-slate-500 text-xs text-center py-6">Nenhuma manutenção registrada para esta moto.</p>';
+            } else {
+                const catColors = {
+                    'Manutenção': 'bg-copper/10 text-copper border-copper/20',
+                    'IPVA': 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+                    'Seguro': 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                    'Licenciamento': 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+                    'Outros': 'bg-slate-500/10 text-slate-400 border-slate-500/20'
+                };
+                body.innerHTML = items.map(m => `
+                    <div class="bg-darkBg border border-darkBorder p-3 rounded-xl flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full border ${catColors[m.category] || catColors['Outros']}">${esc(m.category)}</span>
+                                <span class="text-[10px] text-slate-500">${formatDateBR(m.date)}</span>
+                            </div>
+                            <p class="text-xs text-slate-200 font-medium truncate">${esc(m.desc)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold text-rose-400 whitespace-nowrap">- ${formatBRL(m.value)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            openModal('history-modal');
         }
 
         /* ==========================================================================
@@ -1264,7 +1413,6 @@
                 const text = await file.text();
                 const imported = JSON.parse(text);
                 if (!imported.vehicles || !imported.contracts) throw new Error('Arquivo inválido');
-
                 for (const storeName of ['vehicles', 'contracts', 'transactions', 'maintenance']) {
                     for (const item of (imported[storeName] || [])) {
                         await dbPut(storeName, item);
@@ -1313,7 +1461,6 @@
             document.getElementById('dash-net-profit').innerText = formatBRL(netProfit);
             document.getElementById('dash-net-profit').className = `text-2xl font-bold mt-2 ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // Alertas de óleo
             const oilAlerts = state.vehicles.filter(v => {
                 const interval = v.oilInterval || suggestOilInterval(v.model);
                 return (v.nextOilKm - v.km) <= Math.max(250, interval * 0.25);
@@ -1332,7 +1479,6 @@
                 `;
             }).join('') : '<p class="text-slate-500 text-xs">Todas as motos estão com a troca de óleo em dia.</p>';
 
-            // Contratos ativos no Dashboard
             const dashContracts = document.getElementById('dash-active-contracts');
             dashContracts.innerHTML = activeContracts.length ? activeContracts.map(c => `
                 <div class="flex items-center justify-between bg-darkBg border border-darkBorder p-3 rounded-xl">
@@ -1362,6 +1508,7 @@
                 const interval = v.oilInterval || suggestOilInterval(v.model);
                 const oilDiff = (v.nextOilKm || 0) - (v.km || 0);
                 const lastOil = v.lastOilDate ? formatDateBR(v.lastOilDate) : '—';
+                const maintCount = state.maintenance.filter(m => m.plate === v.plate).length;
                 return `
                 <tr class="hover:bg-darkHover/60 transition">
                     <td class="p-4 font-mono font-bold text-copper">${esc(v.plate)}</td>
@@ -1386,7 +1533,8 @@
                             ${statusLabels[v.status] || v.status}
                         </span>
                     </td>
-                    <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+                    <td class="p-4 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="openHistory(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25" title="Histórico de manutenção">Hist.${maintCount > 0 ? ` (${maintCount})` : ''}</button>
                         <button onclick="updateVehicleKm(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/40 text-slate-200 hover:bg-slate-700">KM</button>
                         <button onclick="editVehicle(${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper hover:bg-copper/25">Editar</button>
                         <button onclick="deleteItem('vehicles', ${v.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">Excluir</button>
@@ -1394,7 +1542,7 @@
                 </tr>
             `}).join('');
 
-            // Tabela de Contratos
+            // Tabela de Contratos (com Editar + Excluir)
             const filterC = document.getElementById('filter-contract-status')?.value || 'Ativo';
             const filteredContracts = state.contracts.filter(c => filterC === 'Todos' || c.status === filterC);
             document.getElementById('contract-table-body').innerHTML = filteredContracts.map(c => `
@@ -1419,7 +1567,8 @@
                         ${c.status === 'Ativo' ? `<button onclick="receivePayment(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">Receber</button>` : ''}
                         ${c.phone ? `<a href="https://wa.me/55${c.phone}?text=${encodeURIComponent(`Olá ${c.client}, referente à locação da moto ${c.plate} (${c.period}: ${formatBRL(c.value)}).`)}" target="_blank" class="inline-block text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-600/20 text-green-400">WhatsApp</a>` : ''}
                         <button onclick="openReceipt(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-200">Contrato</button>
-                        ${c.status === 'Ativo' ? `<button onclick="closeContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400">Encerrar</button>` : ''}
+                        <button onclick="editContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper hover:bg-copper/25">Editar</button>
+                        <button onclick="deleteContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">Excluir</button>
                     </td>
                 </tr>
             `).join('');
@@ -1449,7 +1598,7 @@
                 </tr>
             `).join('');
 
-            // Resumo e Tabela de Manutenção
+            // Resumo e Tabela de Manutenção (com Editar + Excluir)
             const catMap = { 'IPVA': 'maint-ipva', 'Seguro': 'maint-seguro', 'Licenciamento': 'maint-licenciamento', 'Manutenção': 'maint-manutencao', 'Outros': 'maint-outros' };
             Object.entries(catMap).forEach(([cat, elId]) => {
                 const sum = state.maintenance.filter(m => m.category === cat).reduce((acc, m) => acc + m.value, 0);
@@ -1464,7 +1613,8 @@
                     <td class="p-4 font-mono text-xs text-slate-400">${esc(m.plate)}</td>
                     <td class="p-4 text-xs text-slate-400">${formatDateBR(m.date)}</td>
                     <td class="p-4 font-bold text-rose-400">- ${formatBRL(m.value)}</td>
-                    <td class="p-4 text-right">
+                    <td class="p-4 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="editMaintenance(${m.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper hover:bg-copper/25">Editar</button>
                         <button onclick="deleteItem('maintenance', ${m.id})" class="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10">Excluir</button>
                     </td>
                 </tr>
