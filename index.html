@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#121212">
-    <title>MGB Locação Pro - Gestão de Frota e Locação de Motos</title>
+    <title>MGB Locação Pro - Gestão de Frota e Locação de Carros</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -53,7 +53,7 @@
                     <div class="bg-copper text-darkBg font-black px-3 py-2 rounded-xl text-lg tracking-wider shadow-md">MGB</div>
                     <div>
                         <span class="text-lg font-bold tracking-tight text-slate-100">MGB <span class="text-copper">LOCAÇÃO</span></span>
-                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Sistema Profissional</p>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-widest">Locadora de Veículos</p>
                     </div>
                 </div>
 
@@ -62,7 +62,7 @@
                         <span>📊</span><span>Dashboard Geral</span>
                     </button>
                     <button onclick="switchTab('vehicles')" id="desk-nav-vehicles" class="desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkHover hover:text-slate-200 transition">
-                        <span>🏍️</span><span>Frota & Quilometragem</span>
+                        <span>🚗</span><span>Frota & Quilometragem</span>
                     </button>
                     <button onclick="switchTab('contracts')" id="desk-nav-contracts" class="desk-nav w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-darkHover hover:text-slate-200 transition">
                         <span>📄</span><span>Contratos & Locatários</span>
@@ -130,7 +130,7 @@
                         </div>
                         <div class="bg-darkCard border border-darkBorder p-4 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Motos Alugadas</p>
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Carros Alugados</p>
                             <h3 id="stat-rented-vehicles" class="text-2xl md:text-3xl font-extrabold mt-1.5 text-emerald-400">0</h3>
                             <p class="text-[11px] text-emerald-400/80 mt-1">Gerando receita</p>
                         </div>
@@ -141,7 +141,7 @@
                                 <h3 id="stat-idle-vehicles" class="text-2xl md:text-3xl font-extrabold text-amber-400">0</h3>
                                 <span id="stat-maint-vehicles" class="text-xs text-rose-400 font-semibold">(0 manut.)</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">Prontas p/ locação</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Prontos p/ locação</p>
                         </div>
                         <div class="bg-darkCard border border-darkBorder p-4 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-1 h-full bg-copper"></div>
@@ -184,7 +184,7 @@
                                 <span>⚠️</span> Alertas de Revisão / Troca de Óleo
                             </h3>
                             <div id="dash-oil-alerts" class="space-y-3 text-sm">
-                                <p class="text-slate-500 text-xs">Nenhuma moto próxima do limite de KM.</p>
+                                <p class="text-slate-500 text-xs">Nenhum carro próximo do limite de KM.</p>
                             </div>
                         </div>
 
@@ -204,12 +204,12 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
                             <h2 class="text-lg font-bold">Frota & Controle de KM</h2>
-                            <p class="text-xs text-slate-400 mt-1">Cadastre motos, atualize quilometragem e controle revisões.</p>
+                            <p class="text-xs text-slate-400 mt-1">Cadastre carros, atualize quilometragem e controle revisões.</p>
                         </div>
                         <div class="flex w-full sm:w-auto gap-2">
                             <input type="text" id="search-vehicle" oninput="render()" placeholder="Buscar placa ou modelo..." class="flex-1 sm:w-56 bg-darkBg border border-darkBorder rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
                             <button onclick="openModal('vehicle-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-4 py-2.5 rounded-xl text-xs md:text-sm transition shadow-md whitespace-nowrap">
-                                + Nova Moto
+                                + Novo Carro
                             </button>
                         </div>
                     </div>
@@ -259,7 +259,7 @@
                                 <thead>
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Locatário / Doc</th>
-                                        <th class="p-4">Moto</th>
+                                        <th class="p-4">Carro</th>
                                         <th class="p-4">Plano / Valor</th>
                                         <th class="p-4">Caução</th>
                                         <th class="p-4">Início</th>
@@ -300,7 +300,7 @@
                                         <th class="p-4">Data</th>
                                         <th class="p-4">Descrição</th>
                                         <th class="p-4">Tipo</th>
-                                        <th class="p-4">Moto</th>
+                                        <th class="p-4">Carro</th>
                                         <th class="p-4">Valor</th>
                                         <th class="p-4 text-right">Ações</th>
                                     </tr>
@@ -316,7 +316,7 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-darkCard border border-darkBorder p-5 md:p-6 rounded-2xl shadow-lg">
                         <div>
                             <h2 class="text-lg font-bold">Manutenção & Documentação</h2>
-                            <p class="text-xs text-slate-400 mt-1">Controle de IPVA, seguro, licenciamento, pneus, óleo e peças.</p>
+                            <p class="text-xs text-slate-400 mt-1">Controle de IPVA, seguro, licenciamento, revisão, pneus e peças.</p>
                         </div>
                         <button onclick="openModal('maintenance-modal')" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-4 py-2.5 rounded-xl text-xs md:text-sm transition shadow-md">
                             + Novo Gasto
@@ -353,7 +353,7 @@
                                     <tr class="border-b border-darkBorder text-[11px] font-semibold text-slate-400 uppercase bg-darkBg/40">
                                         <th class="p-4">Categoria</th>
                                         <th class="p-4">Descrição</th>
-                                        <th class="p-4">Moto</th>
+                                        <th class="p-4">Carro</th>
                                         <th class="p-4">Data</th>
                                         <th class="p-4">Valor</th>
                                         <th class="p-4 text-right">Ações</th>
@@ -368,14 +368,14 @@
             </main>
         </div>
 
-        <!-- NAVEGAÇÃO INFERIOR MOBILE (BOTTOM BAR) -->
+        <!-- NAVEGAÇÃO INFERIOR MOBILE -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 bg-darkCard/95 backdrop-blur-lg border-t border-darkBorder flex justify-around items-center h-16 z-30 px-1">
             <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="mob-nav flex flex-col items-center justify-center flex-1 py-1 text-copper">
                 <span class="text-lg">📊</span>
                 <span class="text-[10px] font-semibold mt-0.5">Início</span>
             </button>
             <button onclick="switchTab('vehicles')" id="mob-nav-vehicles" class="mob-nav flex flex-col items-center justify-center flex-1 py-1 text-slate-400">
-                <span class="text-lg">🏍️</span>
+                <span class="text-lg">🚗</span>
                 <span class="text-[10px] font-medium mt-0.5">Frota</span>
             </button>
             <button onclick="switchTab('contracts')" id="mob-nav-contracts" class="mob-nav flex flex-col items-center justify-center flex-1 py-1 text-slate-400">
@@ -395,10 +395,10 @@
 
     <!-- ==================== MODAIS ==================== -->
 
-    <!-- MODAL: Cadastrar / Editar Moto -->
+    <!-- MODAL: Cadastrar / Editar Carro -->
     <div id="vehicle-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
         <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl my-auto">
-            <h3 id="vehicle-modal-title" class="text-lg font-bold text-slate-100">Cadastrar Nova Moto</h3>
+            <h3 id="vehicle-modal-title" class="text-lg font-bold text-slate-100">Cadastrar Novo Carro</h3>
             <form id="vehicle-form" onsubmit="saveVehicle(event)" class="space-y-4">
                 <input type="hidden" id="v-id">
                 <div class="grid grid-cols-2 gap-3">
@@ -413,7 +413,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Modelo / Cor *</label>
-                    <input type="text" id="v-model" required placeholder="Ex: Honda CG 160 Titan - Preta" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                    <input type="text" id="v-model" required placeholder="Ex: VW Polo Highline - Prata" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -422,18 +422,18 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Próx. Troca Óleo (KM)</label>
-                        <input type="number" id="v-next-oil" value="1000" min="0" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <input type="number" id="v-next-oil" value="10000" min="0" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Intervalo Troca Óleo (KM) *</label>
-                        <input type="number" id="v-oil-interval" value="1000" min="100" step="100" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper" title="Intervalo recomendado pelo fabricante (ex: 1000, 1500, 3000 km)">
-                        <p class="text-[10px] text-slate-500 mt-1">Ex: CG160 → 1000 km | Fazer 250 → 3000 km</p>
+                        <input type="number" id="v-oil-interval" value="10000" min="1000" step="1000" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper" title="Intervalo recomendado pelo fabricante (ex: 10.000, 15.000 km)">
+                        <p class="text-[10px] text-slate-500 mt-1">Ex: VW Polo → 10.000 km | Toyota Corolla → 10.000 km</p>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Aluguel Sugerido (R$)</label>
-                        <input type="number" step="0.01" id="v-rate" placeholder="350.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Diária Sugerida (R$)</label>
+                        <input type="number" step="0.01" id="v-rate" placeholder="150.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -444,15 +444,15 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Status</label>
                         <select id="v-status" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
-                            <option value="Parada">Disponível (Parada)</option>
+                            <option value="Parada">Disponível (Parado)</option>
                             <option value="Manutencao">Em Manutenção</option>
-                            <option value="Alugada">Alugada</option>
+                            <option value="Alugada">Alugado</option>
                         </select>
                     </div>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
                     <button type="button" onclick="closeModal('vehicle-modal')" class="px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200">Cancelar</button>
-                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Moto</button>
+                    <button type="submit" class="bg-copper hover:bg-copperHover text-darkBg font-bold px-5 py-2.5 rounded-xl text-sm transition">Salvar Carro</button>
                 </div>
             </form>
         </div>
@@ -479,13 +479,14 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Moto *</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Carro *</label>
                     <select id="c-vehicle" onchange="autoFillContractRate()" required class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper"></select>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Periodicidade *</label>
                         <select id="c-period" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                            <option value="Diária">Diária (1 dia)</option>
                             <option value="Semanal">Semanal (7 dias)</option>
                             <option value="Quinzenal">Quinzenal (15 dias)</option>
                             <option value="Mensal">Mensal (30 dias)</option>
@@ -493,7 +494,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Valor Parcela (R$) *</label>
-                        <input type="number" step="0.01" id="c-value" required placeholder="350.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <input type="number" step="0.01" id="c-value" required placeholder="150.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -525,7 +526,7 @@
             <form id="transaction-form" onsubmit="saveTransaction(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Descrição *</label>
-                    <input type="text" id="t-desc" required placeholder="Ex: Aluguel semanal / Troca de relação" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                    <input type="text" id="t-desc" required placeholder="Ex: Aluguel semanal / Revisão 20k" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -542,12 +543,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Moto Vinculada</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Carro Vinculado</label>
                         <select id="t-vehicle" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Valor (R$) *</label>
-                        <input type="number" step="0.01" id="t-value" required placeholder="350.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <input type="number" step="0.01" id="t-value" required placeholder="150.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4 border-t border-darkBorder">
@@ -558,7 +559,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Manutenção / Documentação (Novo / Editar) -->
+    <!-- MODAL: Manutenção / Documentação -->
     <div id="maintenance-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
         <div class="bg-darkCard border border-darkBorder w-full max-w-md rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl my-auto">
             <h3 id="maintenance-modal-title" class="text-lg font-bold text-slate-100">Registrar Manutenção / Documento</h3>
@@ -576,13 +577,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Moto *</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Carro *</label>
                         <select id="m-vehicle" onchange="updateOilIntervalHint()" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper"></select>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Descrição *</label>
-                    <input type="text" id="m-desc" required placeholder="Ex: Troca de óleo 10W30 + Filtro" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                    <input type="text" id="m-desc" required placeholder="Ex: Revisão 20.000 km + troca de óleo 5W30" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -591,7 +592,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Valor (R$) *</label>
-                        <input type="number" step="0.01" id="m-value" required placeholder="95.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
+                        <input type="number" step="0.01" id="m-value" required placeholder="350.00" class="w-full bg-darkBg border border-darkBorder rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-copper">
                     </div>
                 </div>
 
@@ -604,19 +605,19 @@
                     <div id="oil-fields" class="hidden space-y-3">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-medium text-slate-400 mb-1">KM Atual da Moto</label>
+                                <label class="block text-[11px] font-medium text-slate-400 mb-1">KM Atual do Carro</label>
                                 <input type="number" id="m-oil-current-km" min="0" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-400 mb-1">Intervalo Fabricante (KM)</label>
-                                <input type="number" id="m-oil-interval" min="100" step="100" value="1000" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
+                                <input type="number" id="m-oil-interval" min="1000" step="1000" value="10000" class="w-full bg-darkBg border border-darkBorder rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-copper">
                             </div>
                         </div>
                         <div class="bg-copper/5 border border-copper/30 rounded-lg p-2.5">
                             <p class="text-[10px] text-slate-400 uppercase tracking-wider">Próxima troca calculada</p>
                             <div class="flex items-center justify-between mt-1">
                                 <p id="m-oil-preview" class="text-sm font-bold text-copper">—</p>
-                                <p id="m-oil-model-hint" class="text-[10px] text-slate-500">Selecione a moto</p>
+                                <p id="m-oil-model-hint" class="text-[10px] text-slate-500">Selecione o carro</p>
                             </div>
                         </div>
                         <p id="m-oil-help" class="text-[10px] text-slate-500 leading-relaxed"></p>
@@ -700,13 +701,31 @@
             maintenance: []
         };
 
+        // Sugestões de intervalo de troca de óleo por modelo de CARRO (fabricante)
         const OIL_INTERVAL_SUGGESTIONS = {
-            'honda cg': 1000, 'honda cg 160': 1000, 'honda cg 125': 1000, 'honda cg 150': 1000,
-            'honda fan': 1000, 'honda biz': 1000, 'honda pop': 1000,
-            'honda pcx': 3000, 'honda xre': 3000, 'honda cb 250': 3000, 'honda cb 300': 3000,
-            'yamaha fazer': 3000, 'yamaha factor': 1000, 'yamaha xtz': 3000,
-            'yamaha crosser': 3000, 'yamaha mt': 3000, 'yamaha ybr': 1000,
-            'suzuki yes': 1000, 'suzuki intruder': 3000
+            'vw polo': 10000, 'volkswagen polo': 10000,
+            'vw gol': 10000, 'volkswagen gol': 10000,
+            'vw t-cross': 10000, 'vw virtus': 10000,
+            'vw saveiro': 10000, 'vw voyage': 10000,
+            'fiat argo': 10000, 'fiat mobi': 10000,
+            'fiat cronos': 10000, 'fiat strada': 10000,
+            'fiat uno': 10000, 'fiat pulse': 10000,
+            'gm onix': 10000, 'chevrolet onix': 10000,
+            'gm tracker': 10000, 'chevrolet tracker': 10000,
+            'gm spin': 10000, 'chevrolet spin': 10000,
+            'ford ka': 10000, 'ford ecosport': 10000,
+            'toyota corolla': 10000, 'toyota etios': 10000,
+            'toyota yaris': 10000, 'toyota hilux': 10000,
+            'honda civic': 10000, 'honda city': 10000,
+            'honda fit': 10000, 'honda hr-v': 10000,
+            'hyundai hb20': 10000, 'hyundai creta': 10000,
+            'hyundai i30': 10000,
+            'renault kwid': 10000, 'renault sandero': 10000,
+            'renault logan': 10000, 'renault duster': 10000,
+            'nissan march': 10000, 'nissan versa': 10000,
+            'nissan kicks': 10000,
+            'jeep renegade': 10000, 'jeep compass': 10000,
+            'peugeot 208': 10000, 'citroen c3': 10000
         };
 
         function suggestOilInterval(model) {
@@ -714,7 +733,7 @@
             for (const key of Object.keys(OIL_INTERVAL_SUGGESTIONS)) {
                 if (m.includes(key)) return OIL_INTERVAL_SUGGESTIONS[key];
             }
-            return 1000;
+            return 10000;
         }
 
         function initDB() {
@@ -774,10 +793,10 @@
                 const legacy = JSON.parse(localStorage.getItem('mgb_locacao_v4_state'));
                 if (legacy) {
                     for (const v of (legacy.vehicles || [])) {
-                        await dbPut('vehicles', { km: 0, nextOilKm: 1000, rate: 350, oilInterval: 1000, lastOilDate: null, ...v });
+                        await dbPut('vehicles', { km: 0, nextOilKm: 10000, rate: 150, oilInterval: 10000, lastOilDate: null, ...v });
                     }
                     for (const c of (legacy.contracts || [])) {
-                        await dbPut('contracts', { doc: '-', phone: '', period: 'Semanal', deposit: 0, startDate: todayISO(), ...c });
+                        await dbPut('contracts', { doc: '-', phone: '', period: 'Diária', deposit: 0, startDate: todayISO(), ...c });
                     }
                     for (const t of (legacy.transactions || [])) {
                         await dbPut('transactions', { date: todayISO(), ...t });
@@ -809,11 +828,11 @@
         }
 
         async function seedInitialData() {
-            const v1 = { id: 1, plate: 'ABC-1D23', model: 'Honda CG 160 Titan', year: 2024, km: 14200, oilInterval: 1000, nextOilKm: 15000, lastOilDate: todayISO(), rate: 350, status: 'Alugada' };
-            const v2 = { id: 2, plate: 'XYZ-9A88', model: 'Yamaha Fazer 250', year: 2023, km: 22900, oilInterval: 3000, nextOilKm: 24000, lastOilDate: todayISO(), rate: 420, status: 'Parada' };
-            const c1 = { id: 101, client: 'Carlos Silva', doc: '123.456.789-00', phone: '85999990000', plate: 'ABC-1D23', period: 'Semanal', value: 350, deposit: 500, startDate: todayISO(), status: 'Ativo' };
-            const t1 = { id: 201, date: todayISO(), desc: 'Aluguel Semanal - Carlos Silva', type: 'Entrada', plate: 'ABC-1D23', value: 350 };
-            const m1 = { id: 301, category: 'Manutenção', desc: 'Troca de óleo e filtro', plate: 'XYZ-9A88', date: todayISO(), value: 95 };
+            const v1 = { id: 1, plate: 'ABC-1D23', model: 'VW Polo Highline', year: 2024, km: 14200, oilInterval: 10000, nextOilKm: 20000, lastOilDate: todayISO(), rate: 150, status: 'Alugada' };
+            const v2 = { id: 2, plate: 'XYZ-9A88', model: 'Toyota Corolla XEi', year: 2023, km: 28900, oilInterval: 10000, nextOilKm: 30000, lastOilDate: todayISO(), rate: 280, status: 'Parada' };
+            const c1 = { id: 101, client: 'Carlos Silva', doc: '123.456.789-00', phone: '85999990000', plate: 'ABC-1D23', period: 'Semanal', value: 900, deposit: 1500, startDate: todayISO(), status: 'Ativo' };
+            const t1 = { id: 201, date: todayISO(), desc: 'Aluguel Semanal - Carlos Silva', type: 'Entrada', plate: 'ABC-1D23', value: 900 };
+            const m1 = { id: 301, category: 'Manutenção', desc: 'Revisão 20.000 km + troca de óleo 5W30', plate: 'XYZ-9A88', date: todayISO(), value: 450 };
 
             await dbPut('vehicles', v1);
             await dbPut('vehicles', v2);
@@ -873,11 +892,11 @@
             modal.classList.add('flex');
 
             if (modalId === 'vehicle-modal' && !document.getElementById('v-id').value) {
-                document.getElementById('vehicle-modal-title').innerText = 'Cadastrar Nova Moto';
+                document.getElementById('vehicle-modal-title').innerText = 'Cadastrar Novo Carro';
                 document.getElementById('vehicle-form').reset();
                 document.getElementById('v-km').value = 0;
-                document.getElementById('v-next-oil').value = 1000;
-                document.getElementById('v-oil-interval').value = 1000;
+                document.getElementById('v-next-oil').value = 10000;
+                document.getElementById('v-oil-interval').value = 10000;
             }
             if (modalId === 'contract-modal' && !document.getElementById('c-id').value) {
                 populateVehicleSelect('c-vehicle', 'Parada', false);
@@ -925,11 +944,11 @@
         function populateVehicleSelect(elementId, filterStatus, includeAll = false) {
             const select = document.getElementById(elementId);
             select.innerHTML = '';
-            if (includeAll) select.innerHTML += `<option value="Nenhuma">Nenhuma / Geral</option>`;
+            if (includeAll) select.innerHTML += `<option value="Nenhuma">Nenhum / Geral</option>`;
             let list = state.vehicles;
             if (filterStatus !== 'Todas') list = state.vehicles.filter(v => v.status === filterStatus);
             if (list.length === 0 && !includeAll) {
-                select.innerHTML = '<option value="">Nenhuma moto disponível na garagem</option>';
+                select.innerHTML = '<option value="">Nenhum carro disponível na garagem</option>';
                 return;
             }
             list.forEach(v => {
@@ -977,13 +996,13 @@
                     updateOilPreview();
                 }
             } else {
-                hintEl.innerText = 'Selecione a moto';
+                hintEl.innerText = 'Selecione o carro';
             }
         }
 
         function updateOilPreview() {
             const currentKm = parseInt(document.getElementById('m-oil-current-km').value) || 0;
-            const interval = parseInt(document.getElementById('m-oil-interval').value) || 1000;
+            const interval = parseInt(document.getElementById('m-oil-interval').value) || 10000;
             const nextKm = currentKm + interval;
             document.getElementById('m-oil-preview').innerText = `${nextKm.toLocaleString('pt-BR')} km`;
             const plate = document.getElementById('m-vehicle').value;
@@ -991,10 +1010,10 @@
             if (v) {
                 document.getElementById('m-oil-help').innerHTML = 
                     `Baseado no fabricante para <strong>${esc(v.model)}</strong>: óleo a cada <strong>${interval.toLocaleString('pt-BR')} km</strong>. 
-                     KM atual da moto: <strong>${currentKm.toLocaleString('pt-BR')} km</strong>. 
+                     KM atual do carro: <strong>${currentKm.toLocaleString('pt-BR')} km</strong>. 
                      Próxima troca em <strong>${nextKm.toLocaleString('pt-BR')} km</strong>.`;
             } else {
-                document.getElementById('m-oil-help').innerText = 'Selecione a moto para calcular automaticamente.';
+                document.getElementById('m-oil-help').innerText = 'Selecione o carro para calcular automaticamente.';
             }
         }
 
@@ -1022,7 +1041,7 @@
             const lastOilDate = document.getElementById('v-last-oil-date').value || null;
 
             if (!idVal && state.vehicles.some(v => v.plate === plate)) {
-                alert('Já existe uma moto cadastrada com esta placa!');
+                alert('Já existe um carro cadastrado com esta placa!');
                 return;
             }
 
@@ -1043,12 +1062,12 @@
             document.getElementById('v-model').value = v.model;
             document.getElementById('v-year').value = v.year;
             document.getElementById('v-km').value = v.km || 0;
-            document.getElementById('v-next-oil').value = v.nextOilKm || 1000;
+            document.getElementById('v-next-oil').value = v.nextOilKm || 10000;
             document.getElementById('v-oil-interval').value = v.oilInterval || suggestOilInterval(v.model);
             document.getElementById('v-last-oil-date').value = v.lastOilDate || '';
             document.getElementById('v-rate').value = v.rate || '';
             document.getElementById('v-status').value = v.status;
-            document.getElementById('vehicle-modal-title').innerText = `Editar Moto (${v.plate})`;
+            document.getElementById('vehicle-modal-title').innerText = `Editar Carro (${v.plate})`;
             openModal('vehicle-modal');
         }
 
@@ -1064,7 +1083,7 @@
         }
 
         /* ==========================================================================
-           CRUD CONTRATOS (com EDIÇÃO)
+           CRUD CONTRATOS
            ========================================================================== */
         async function saveContract(e) {
             e.preventDefault();
@@ -1080,13 +1099,12 @@
             const startDate = document.getElementById('c-start-date').value;
             const launchFirst = document.getElementById('c-launch-first').checked;
 
-            if (!plate) return alert('Selecione uma moto disponível!');
+            if (!plate) return alert('Selecione um carro disponível!');
 
             if (isEdit) {
                 const existing = state.contracts.find(c => c.id === Number(idVal));
                 if (!existing) return;
 
-                // Se trocou a moto, libera a antiga e ocupa a nova
                 if (existing.plate !== plate) {
                     const oldV = state.vehicles.find(v => v.plate === existing.plate);
                     if (oldV) { oldV.status = 'Parada'; await dbPut('vehicles', oldV); }
@@ -1135,7 +1153,6 @@
             const c = state.contracts.find(item => item.id === id);
             if (!c) return;
 
-            // Preenche o select de motos: disponíveis + a moto atual do contrato
             const select = document.getElementById('c-vehicle');
             select.innerHTML = '';
             const available = state.vehicles.filter(v => v.status === 'Parada' || v.plate === c.plate);
@@ -1177,7 +1194,7 @@
         async function closeContract(id) {
             const c = state.contracts.find(item => item.id === id);
             if (!c) return;
-            if (!confirm(`Encerrar contrato de ${c.client} e liberar a moto ${c.plate} para a garagem?`)) return;
+            if (!confirm(`Encerrar contrato de ${c.client} e liberar o carro ${c.plate} para a garagem?`)) return;
 
             c.status = 'Encerrado';
             c.endDate = todayISO();
@@ -1192,7 +1209,7 @@
             const c = state.contracts.find(item => item.id === id);
             if (!c) return;
             if (c.status === 'Ativo') {
-                if (!confirm(`Este contrato está ATIVO. Excluir liberará a moto ${c.plate}. Continuar?`)) return;
+                if (!confirm(`Este contrato está ATIVO. Excluir liberará o carro ${c.plate}. Continuar?`)) return;
                 const v = state.vehicles.find(item => item.plate === c.plate);
                 if (v) { v.status = 'Parada'; await dbPut('vehicles', v); }
             } else {
@@ -1220,7 +1237,7 @@
         }
 
         /* ==========================================================================
-           CRUD MANUTENÇÃO (com EDIÇÃO)
+           CRUD MANUTENÇÃO
            ========================================================================== */
         async function saveMaintenance(e) {
             e.preventDefault();
@@ -1250,7 +1267,7 @@
                 const v = state.vehicles.find(item => item.plate === plate);
                 if (v) {
                     const currentKm = parseInt(document.getElementById('m-oil-current-km').value) || v.km || 0;
-                    const interval = parseInt(document.getElementById('m-oil-interval').value) || v.oilInterval || 1000;
+                    const interval = parseInt(document.getElementById('m-oil-interval').value) || v.oilInterval || 10000;
                     v.km = currentKm;
                     v.oilInterval = interval;
                     v.nextOilKm = currentKm + interval;
@@ -1286,7 +1303,7 @@
             if (storeName === 'vehicles') {
                 const v = state.vehicles.find(item => item.id === id);
                 if (v && v.status === 'Alugada') {
-                    alert('Não é possível excluir uma moto alugada. Encerre o contrato primeiro.');
+                    alert('Não é possível excluir um carro alugado. Encerre o contrato primeiro.');
                     return;
                 }
             }
@@ -1318,7 +1335,7 @@
 
             const body = document.getElementById('history-body');
             if (items.length === 0) {
-                body.innerHTML = '<p class="text-slate-500 text-xs text-center py-6">Nenhuma manutenção registrada para esta moto.</p>';
+                body.innerHTML = '<p class="text-slate-500 text-xs text-center py-6">Nenhuma manutenção registrada para este carro.</p>';
             } else {
                 const catColors = {
                     'Manutenção': 'bg-copper/10 text-copper border-copper/20',
@@ -1357,7 +1374,7 @@
             document.getElementById('print-area').innerHTML = `
                 <div class="border-b-2 border-slate-800 pb-3 flex justify-between items-center">
                     <div>
-                        <h2 class="text-lg font-black uppercase">MGB LOCAÇÃO DE MOTOS</h2>
+                        <h2 class="text-lg font-black uppercase">MGB LOCAÇÃO DE VEÍCULOS</h2>
                         <p class="text-[11px] text-slate-600">Comprovante e Termo de Locação de Veículo</p>
                     </div>
                     <div class="text-right">
@@ -1374,7 +1391,7 @@
                     </div>
                     <div>
                         <p class="font-bold uppercase text-[10px] text-slate-500">Veículo Locado</p>
-                        <p class="font-bold">${esc(v.model || 'Motocicleta')}</p>
+                        <p class="font-bold">${esc(v.model || 'Veículo')}</p>
                         <p>Placa: <strong>${esc(c.plate)}</strong> | Ano: ${esc(v.year || '-')}</p>
                         <p>KM Entrega: ${v.km || 0} km</p>
                     </div>
@@ -1385,7 +1402,7 @@
                     <p><strong>Data de Início:</strong> ${formatDateBR(c.startDate)} | <strong>Status:</strong> ${esc(c.status)}</p>
                 </div>
                 <p class="text-[11px] text-slate-600 text-justify">
-                    O locatário declara receber a motocicleta acima descrita em perfeitas condições de funcionamento e segurança, comprometendo-se a zelar pela conservação, respeitar as leis de trânsito, arcar com eventuais infrações cometidas durante a vigência e realizar as trocas de óleo no prazo estipulado pela locadora.
+                    O locatário declara receber o veículo acima descrito em perfeitas condições de funcionamento, conservação e segurança, comprometendo-se a zelar pela sua guarda, respeitar as leis de trânsito, arcar com eventuais infrações cometidas durante a vigência do contrato, devolver o veículo nas mesmas condições em que o recebeu e realizar as revisões e trocas de óleo nos prazos estipulados pelo fabricante e pela locadora.
                 </p>
                 <div class="pt-8 grid grid-cols-2 gap-8 text-center">
                     <div class="border-t border-slate-800 pt-1">MGB Locação (Locadora)</div>
@@ -1438,7 +1455,7 @@
 
             const activeContracts = state.contracts.filter(c => c.status === 'Ativo');
             const monthlyRevenue = activeContracts.reduce((acc, c) => {
-                const mult = c.period === 'Semanal' ? 4.33 : (c.period === 'Quinzenal' ? 2 : 1);
+                const mult = c.period === 'Diária' ? 30 : (c.period === 'Semanal' ? 4.33 : (c.period === 'Quinzenal' ? 2 : 1));
                 return acc + (c.value * mult);
             }, 0);
 
@@ -1463,7 +1480,7 @@
 
             const oilAlerts = state.vehicles.filter(v => {
                 const interval = v.oilInterval || suggestOilInterval(v.model);
-                return (v.nextOilKm - v.km) <= Math.max(250, interval * 0.25);
+                return (v.nextOilKm - v.km) <= Math.max(1000, interval * 0.25);
             });
             const oilContainer = document.getElementById('dash-oil-alerts');
             oilContainer.innerHTML = oilAlerts.length ? oilAlerts.map(v => {
@@ -1472,12 +1489,12 @@
                     <div class="flex items-center justify-between bg-darkBg border border-amber-500/30 p-3 rounded-xl">
                         <div>
                             <p class="font-bold text-slate-200 text-xs">${esc(v.model)} <span class="text-copper font-mono">(${esc(v.plate)})</span></p>
-                            <p class="text-[11px] text-amber-400">${diff <= 0 ? `Vencida há ${Math.abs(diff)} km!` : `Faltam ${diff} km para troca`}</p>
+                            <p class="text-[11px] text-amber-400">${diff <= 0 ? `Vencida há ${Math.abs(diff)} km!` : `Faltam ${diff.toLocaleString('pt-BR')} km para troca`}</p>
                         </div>
                         <button onclick="updateVehicleKm(${v.id})" class="text-[11px] bg-amber-500/15 text-amber-300 px-2.5 py-1.5 rounded-lg font-semibold">Atualizar KM</button>
                     </div>
                 `;
-            }).join('') : '<p class="text-slate-500 text-xs">Todas as motos estão com a troca de óleo em dia.</p>';
+            }).join('') : '<p class="text-slate-500 text-xs">Todos os carros estão com a troca de óleo em dia.</p>';
 
             const dashContracts = document.getElementById('dash-active-contracts');
             dashContracts.innerHTML = activeContracts.length ? activeContracts.map(c => `
@@ -1502,7 +1519,7 @@
                 'Parada': 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
                 'Manutencao': 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
             };
-            const statusLabels = { 'Alugada': 'Alugada', 'Parada': 'Disponível', 'Manutencao': 'Manutenção' };
+            const statusLabels = { 'Alugada': 'Alugado', 'Parada': 'Disponível', 'Manutencao': 'Manutenção' };
 
             document.getElementById('vehicle-table-body').innerHTML = filteredVehicles.map(v => {
                 const interval = v.oilInterval || suggestOilInterval(v.model);
@@ -1518,7 +1535,7 @@
                     </td>
                     <td class="p-4">
                         <div class="text-xs font-semibold text-slate-200">${(v.km || 0).toLocaleString('pt-BR')} km</div>
-                        <div class="text-[11px] ${oilDiff <= Math.max(250, interval * 0.25) ? 'text-amber-400 font-semibold' : 'text-slate-500'}">
+                        <div class="text-[11px] ${oilDiff <= Math.max(1000, interval * 0.25) ? 'text-amber-400 font-semibold' : 'text-slate-500'}">
                             Óleo: ${(v.nextOilKm || 0).toLocaleString('pt-BR')} km
                         </div>
                         <div class="text-[10px] text-slate-500">Últ: ${lastOil}</div>
@@ -1542,7 +1559,7 @@
                 </tr>
             `}).join('');
 
-            // Tabela de Contratos (com Editar + Excluir)
+            // Tabela de Contratos
             const filterC = document.getElementById('filter-contract-status')?.value || 'Ativo';
             const filteredContracts = state.contracts.filter(c => filterC === 'Todos' || c.status === filterC);
             document.getElementById('contract-table-body').innerHTML = filteredContracts.map(c => `
@@ -1565,7 +1582,7 @@
                     </td>
                     <td class="p-4 text-right space-x-1 whitespace-nowrap">
                         ${c.status === 'Ativo' ? `<button onclick="receivePayment(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">Receber</button>` : ''}
-                        ${c.phone ? `<a href="https://wa.me/55${c.phone}?text=${encodeURIComponent(`Olá ${c.client}, referente à locação da moto ${c.plate} (${c.period}: ${formatBRL(c.value)}).`)}" target="_blank" class="inline-block text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-600/20 text-green-400">WhatsApp</a>` : ''}
+                        ${c.phone ? `<a href="https://wa.me/55${c.phone}?text=${encodeURIComponent(`Olá ${c.client}, referente à locação do carro ${c.plate} (${c.period}: ${formatBRL(c.value)}).`)}" target="_blank" class="inline-block text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-600/20 text-green-400">WhatsApp</a>` : ''}
                         <button onclick="openReceipt(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/50 text-slate-200">Contrato</button>
                         <button onclick="editContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-copper/15 text-copper hover:bg-copper/25">Editar</button>
                         <button onclick="deleteContract(${c.id})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">Excluir</button>
@@ -1598,7 +1615,7 @@
                 </tr>
             `).join('');
 
-            // Resumo e Tabela de Manutenção (com Editar + Excluir)
+            // Resumo e Tabela de Manutenção
             const catMap = { 'IPVA': 'maint-ipva', 'Seguro': 'maint-seguro', 'Licenciamento': 'maint-licenciamento', 'Manutenção': 'maint-manutencao', 'Outros': 'maint-outros' };
             Object.entries(catMap).forEach(([cat, elId]) => {
                 const sum = state.maintenance.filter(m => m.category === cat).reduce((acc, m) => acc + m.value, 0);
